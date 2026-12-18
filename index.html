@@ -258,7 +258,7 @@
         </div>
 
         <!-- Category Filter Pills -->
-        <div id="category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+        <div id="category-pills" class="flex flex-wrap items-center gap-2 pb-1"></div>
       </div>
 
       <!-- Results Count -->
@@ -1222,6 +1222,7 @@
     function activateHotspot(cat) {
       state.activePin = cat.pin;
       pinElements.forEach(p => p.el.classList.toggle('active', p.cat.pin === cat.pin));
+      selectCategory(cat.id, false);
       const tooltip = document.getElementById('hotspot-tooltip');
       const count = PARTS_DATA.filter(p => p.category === cat.id).length;
       document.getElementById('tooltip-num').textContent = cat.pin;
