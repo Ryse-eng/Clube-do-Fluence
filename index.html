@@ -1288,11 +1288,20 @@
       toastTimer = setTimeout(() => toast.classList.add('hidden'), 3400);
     }
 
-    window.onload = function () {
-      renderCategoryPills();
-      renderParts();
-      renderManuals();
-      init3DViewer();
+    function initApp() {
+      try {
+        renderCategoryPills();
+        renderParts();
+        renderManuals();
+      } catch (err) {
+        console.error('Erro ao renderizar catálogo:', err);
+      }
+
+      try {
+        init3DViewer();
+      } catch (err) {
+        console.error('Erro ao iniciar visualizador 3D:', err);
+      }
 
       const searchInput = document.getElementById('search-input');
       const clearBtn = document.getElementById('clear-search-btn');
@@ -1366,7 +1375,13 @@
         e.target.reset();
         showToast('Redirecionando para o WhatsApp...');
       });
-    };
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
   </script>
 </body>
 </html>
