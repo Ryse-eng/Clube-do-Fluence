@@ -427,6 +427,7 @@
 
       // ===================== 3. MOTOR E CÂMBIO =====================
       { id: 19, name: 'Reservatório de Expansão', category: 'Motor e Câmbio', brand: 'Renault Original, Green Parts', spec: 'Sistema de arrefecimento', original: true, url: 'https://meli.la/1PjqAsr', offers: [{ brand: 'Renault Original', url: 'https://meli.la/1PjqAsr', original: true }, { brand: 'Green Parts', url: 'https://meli.la/32tDZQq', original: false }] },
+      { id: 104, name: 'Reservatorio Agua Radiador C/tampa Fluence 1.6 2013 A 2014', category: 'Motor e Câmbio', brand: 'Ymax', spec: 'Com tampa · Fluence 1.6 2013 a 2014', original: false, url: 'https://meli.la/2sVHPYc', offers: [{ brand: 'Ymax', url: 'https://meli.la/2sVHPYc', original: false }] },
       { id: 20, name: 'Tampa Do Reservatorio Agua', category: 'Motor e Câmbio', brand: 'Renault Original, Fiat 1.4 BAR A878', spec: '4 opções disponíveis', original: true, url: 'https://meli.la/1ctuDLn', offers: [{ brand: 'Renault Original (opção 1)', url: 'https://meli.la/1ctuDLn', original: true }, { brand: 'Renault Original (opção 2)', url: 'https://meli.la/2obqkdN', original: true }, { brand: 'Renault Original (opção 3)', url: 'https://meli.la/2kYKpkV', original: true }, { brand: 'Fiat 1.4 BAR A878', url: 'https://meli.la/24n27Ar', original: false }] },
       { id: 21, name: 'Radiador', category: 'Motor e Câmbio', brand: 'Renault Original, Denso', spec: '2 opções de marca disponíveis', original: true, url: 'https://meli.la/2XwNnP3', offers: [{ brand: 'Renault Original', url: 'https://meli.la/2XwNnP3', original: true }, { brand: 'Denso', url: 'https://meli.la/27vNVan', original: false }] },
       { id: 22, name: 'Mangueira Superior do Radiador', category: 'Motor e Câmbio', brand: 'Renault Original', spec: '2 opções de anúncio', original: true, url: 'https://meli.la/2xJEnKZ', offers: [{ brand: 'Renault Original (opção 1)', url: 'https://meli.la/2xJEnKZ', original: true }, { brand: 'Renault Original (opção 2)', url: 'https://meli.la/2edE1sK', original: true }] },
@@ -658,6 +659,49 @@
       openModal('category-detail-modal');
     }
 
+    function openPartOffersModal(part) {
+      const titleEl = document.getElementById('cat-detail-title');
+      const subtitleEl = document.getElementById('cat-detail-subtitle');
+      const bodyEl = document.getElementById('cat-detail-body');
+      const offers = (Array.isArray(part.offers) && part.offers.length > 0)
+        ? part.offers
+        : [{ brand: part.brand, url: part.url, original: part.original }];
+
+      titleEl.textContent = part.name;
+      subtitleEl.textContent = `${offers.length} ${offers.length === 1 ? 'opção' : 'opções'} de anúncio · ${part.category}`;
+
+      bodyEl.innerHTML = `
+        <div class="py-5 space-y-3">
+          ${offers.map(offer => `
+            <div class="flex items-start sm:items-center justify-between gap-4 py-2 border-b border-slate-200/70 last:border-b-0">
+              <a href="${offer.url}" target="_blank" rel="noopener noreferrer" class="group flex flex-wrap items-center gap-x-2 gap-y-1 text-sm sm:text-[15px] text-slate-900 hover:text-amber-800 transition leading-snug">
+                ${getBrandBadgeHtml({ brand: offer.brand, original: offer.original || part.original })}
+                <span class="underline underline-offset-4 decoration-slate-400 group-hover:decoration-amber-600 font-medium">${part.name}</span>
+              </a>
+              <div class="flex items-center gap-3 shrink-0 pt-0.5 sm:pt-0">
+                <a href="${offer.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition shadow-sm" title="Abrir anúncio">
+                  Abrir
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 17L17 7M7 7h10v10"/></svg>
+                </a>
+                <button type="button" data-detail-report="${part.name.replace(/"/g, '&quot;')} (${(offer.brand || 'Anúncio').replace(/"/g, '&quot;')})" class="cat-detail-expired-btn text-xs sm:text-[13px] font-medium text-slate-600 hover:text-rose-600 underline underline-offset-4 decoration-slate-300 hover:decoration-rose-500 transition">
+                  Expirou?
+                </button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      bodyEl.querySelectorAll('.cat-detail-expired-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('expired-part-name').textContent = btn.dataset.detailReport;
+          openModal('expired-modal');
+        });
+      });
+
+      openModal('category-detail-modal');
+    }
+
     function renderParts() {
       const grid = document.getElementById('parts-grid');
       const emptyState = document.getElementById('empty-state');
@@ -687,7 +731,9 @@
       }
 
       emptyState.classList.add('hidden');
-      grid.innerHTML = filtered.map(part => `
+      grid.innerHTML = filtered.map(part => {
+        const hasMultipleOffers = Array.isArray(part.offers) && part.offers.length > 1;
+        return `
         <article class="bg-white rounded-2xl border border-slate-200/90 hover:border-amber-400/80 shadow-sm hover:shadow-md transition p-5 flex flex-col justify-between gap-4">
           <div>
             <div class="flex flex-wrap items-center gap-2 mb-2.5">
@@ -706,16 +752,31 @@
             ${part.spec ? `<p class="text-xs text-slate-500 mt-1.5 leading-relaxed">${part.spec}</p>` : ''}
           </div>
           <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-            <a href="${part.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition shadow-sm">
-              Ver anúncio
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-            </a>
+            ${hasMultipleOffers ? `
+              <button type="button" data-open-offers="${part.id}" class="open-offers-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition shadow-sm">
+                Ver opções (${part.offers.length})
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+              </button>
+            ` : `
+              <a href="${part.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition shadow-sm">
+                Ver anúncio
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+              </a>
+            `}
             <button data-report-name="${part.name.replace(/"/g, '&quot;')}" class="report-expired-btn text-xs font-medium text-slate-500 hover:text-rose-600 px-2 py-1.5 rounded-lg hover:bg-rose-50 transition">
               Expirou?
             </button>
           </div>
         </article>
-      `).join('');
+      `}).join('');
+
+      grid.querySelectorAll('.open-offers-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const partId = Number(btn.dataset.openOffers);
+          const part = PARTS_DATA.find(p => p.id === partId);
+          if (part) openPartOffersModal(part);
+        });
+      });
 
       grid.querySelectorAll('.report-expired-btn').forEach(btn => {
         btn.addEventListener('click', () => {
