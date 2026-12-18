@@ -578,8 +578,44 @@
       });
     }
 
+    function splitBrandAndVariant(rawBrand) {
+      const text = (rawBrand || '').trim();
+      if (!text) return { brand: '', variant: '' };
+
+      // Separa o nome da marca de variações como PAR, UNIDADE, Lado Esquerdo, etc.
+      const patterns = [
+        /^(Renault Original)\s+(.+)$/i,
+        /^(TRW)\s+(.+)$/i,
+        /^(FREMAX)\s+(.+)$/i,
+        /^(ShockBRAS)\s+(.+)$/i,
+        /^(BRH PARTS)\s+(.+)$/i,
+        /^(MTE)\s+(.+)$/i,
+        /^(Mahle)\s+(.+)$/i,
+        /^(Ymax)\s+\((.+)\)$/i,
+        /^(TNT Auto Parts)\s+\((.+)\)$/i,
+        /^(Fiat)\s+(.+)$/i,
+        /^(DawnKnight|DawnKnigh)\s+(.+)$/i,
+        /^(Higoogoo)\s+(.+)$/i,
+        /^(Motul)\s+(Alternativa\s+\d+)$/i
+      ];
+
+      for (const re of patterns) {
+        const m = text.match(re);
+        if (m) {
+          return { brand: m[1].trim(), variant: m[2].trim() };
+        }
+      }
+
+      // Itens que são apenas posição/lado (ex.: Retrovisor, Soleira) ficam sem selo de marca
+      if (/^(Lado |Porta-Malas|Parachoque)/i.test(text)) {
+        return { brand: '', variant: text };
+      }
+
+      return { brand: text, variant: '' };
+    }
+
     function getBrandBadgeHtml(part) {
-      const raw = (part.brand || '').trim();
+      const { brand: raw } = splitBrandAndVariant(part.brand);
       const b = raw.toLowerCase();
 
       if (part.original || b.includes('original renault') || b.includes('renault original')) {
@@ -654,11 +690,13 @@
             ? part.offers
             : [{ brand: part.brand, url: part.url, original: part.original }];
 
-          return offers.map(offer => `
+          return offers.map(offer => {
+            const { brand: cleanBrand, variant } = splitBrandAndVariant(offer.brand);
+            return `
             <div class="flex items-start sm:items-center justify-between gap-4 py-1.5">
               <a href="${offer.url}" target="_blank" rel="noopener noreferrer" class="group flex flex-wrap items-center gap-x-2 gap-y-1 text-sm sm:text-[15px] text-slate-900 hover:text-amber-800 transition leading-snug">
-                ${getBrandBadgeHtml({ brand: offer.brand, original: Boolean(offer.original) })}
-                <span class="underline underline-offset-4 decoration-slate-400 group-hover:decoration-amber-600 font-medium">${part.name}${offer.brand ? ` — <span class="text-slate-600 font-semibold">${offer.brand}</span>` : ''}</span>
+                ${getBrandBadgeHtml({ brand: cleanBrand, original: Boolean(offer.original) })}
+                <span class="underline underline-offset-4 decoration-slate-400 group-hover:decoration-amber-600 font-medium">${part.name}${variant ? ` — <span class="text-slate-600 font-semibold">${variant}</span>` : ''}</span>
               </a>
               <div class="flex items-center gap-3 shrink-0 pt-0.5 sm:pt-0">
                 <a href="${offer.url}" target="_blank" rel="noopener noreferrer" class="text-slate-600 hover:text-slate-900 transition" title="Abrir anúncio">
@@ -669,7 +707,8 @@
                 </button>
               </div>
             </div>
-          `).join('');
+          `;
+          }).join('');
         }).join('');
 
         html += `
@@ -709,11 +748,13 @@
 
       bodyEl.innerHTML = `
         <div class="py-5 space-y-3">
-          ${offers.map(offer => `
+          ${offers.map(offer => {
+            const { brand: cleanBrand, variant } = splitBrandAndVariant(offer.brand);
+            return `
             <div class="flex items-start sm:items-center justify-between gap-4 py-2 border-b border-slate-200/70 last:border-b-0">
               <a href="${offer.url}" target="_blank" rel="noopener noreferrer" class="group flex flex-wrap items-center gap-x-2 gap-y-1 text-sm sm:text-[15px] text-slate-900 hover:text-amber-800 transition leading-snug">
-                ${getBrandBadgeHtml({ brand: offer.brand, original: Boolean(offer.original) })}
-                <span class="underline underline-offset-4 decoration-slate-400 group-hover:decoration-amber-600 font-medium">${part.name}${offer.brand ? ` — <span class="text-slate-600 font-semibold">${offer.brand}</span>` : ''}</span>
+                ${getBrandBadgeHtml({ brand: cleanBrand, original: Boolean(offer.original) })}
+                <span class="underline underline-offset-4 decoration-slate-400 group-hover:decoration-amber-600 font-medium">${part.name}${variant ? ` — <span class="text-slate-600 font-semibold">${variant}</span>` : ''}</span>
               </a>
               <div class="flex items-center gap-3 shrink-0 pt-0.5 sm:pt-0">
                 <a href="${offer.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition shadow-sm" title="Abrir anúncio">
@@ -725,7 +766,8 @@
                 </button>
               </div>
             </div>
-          `).join('')}
+          `;
+          }).join('')}
         </div>
       `;
 
