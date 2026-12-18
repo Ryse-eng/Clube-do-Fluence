@@ -583,7 +583,7 @@
       container.querySelectorAll('.cat-pill').forEach(btn => {
         btn.addEventListener('click', () => {
           const cat = btn.dataset.cat;
-          selectCategory(cat, false);
+          selectCategory(cat, true);
           if (cat !== 'Todas') {
             openCategoryDetailModal(cat);
           }
@@ -1229,7 +1229,7 @@
       document.getElementById('tooltip-desc').textContent = cat.desc;
       document.getElementById('tooltip-count').textContent = `${count} ${count === 1 ? 'peça' : 'peças'} nesta categoria`;
       document.getElementById('tooltip-filter-btn').onclick = () => {
-        selectCategory(cat.id, false);
+        selectCategory(cat.id, true);
         openCategoryDetailModal(cat.id);
       };
       tooltip.classList.remove('hidden');
