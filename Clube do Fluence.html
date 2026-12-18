@@ -1,4 +1,313 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Garagem Fluence · Catálogo de peças</title>
+  <!-- Ícone da aba do navegador (Favicon) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f59e0b'/%3E%3Cpath d='M32 10L16 32l16 22 16-22L32 10z' fill='none' stroke='%230f172a' stroke-width='5' stroke-linejoin='round'/%3E%3Cpath d='M32 22v20' stroke='%230f172a' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="shortcut icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f59e0b'/%3E%3Cpath d='M32 10L16 32l16 22 16-22L32 10z' fill='none' stroke='%230f172a' stroke-width='5' stroke-linejoin='round'/%3E%3Cpath d='M32 22v20' stroke='%230f172a' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Three.js for Interactive 3D Car Viewer -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            renault: {
+              amber: '#f59e0b',
+              yellow: '#eab308',
+              dark: '#0f172a',
+              slate: '#1e293b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    /* Custom scrollbar for horizontal filter pills */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* 3D Viewer Canvas container */
+    #viewer-container {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      touch-action: none;
+      cursor: grab;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 40%, #1e293b 0%, #0f172a 75%);
+    }
+    #viewer-container:active {
+      cursor: grabbing;
+    }
+    @media (min-width: 768px) {
+      #viewer-container {
+        height: 440px;
+      }
+    }
+    /* Hotspot Pin Styling */
+    .hotspot-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      background-color: #f59e0b;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #ffffff;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      transition: transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+      z-index: 10;
+      user-select: none;
+    }
+    .hotspot-pin:hover,
+    .hotspot-pin.active {
+      transform: translate(-50%, -50%) scale(1.22);
+      background-color: #fef08a;
+      box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.35), 0 6px 18px rgba(0, 0, 0, 0.5);
+      z-index: 20;
+    }
+    .hotspot-pin::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 9999px;
+      border: 2px solid rgba(245, 158, 11, 0.65);
+      animation: pulse-ring 2.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+      pointer-events: none;
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.9); opacity: 0.9; }
+      70% { transform: scale(1.45); opacity: 0; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased min-h-screen flex flex-col">
+
+  <!-- Header / Navigation -->
+  <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <a href="#" class="flex items-center gap-3 group shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center shadow-sm group-hover:bg-amber-400 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L4.5 12 12 22l7.5-10L12 2z" />
+            <path d="M12 7v10" />
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="font-bold text-base sm:text-lg tracking-tight text-white">Garagem Fluence</div>
+          <div class="text-[11px] text-amber-400 font-medium hidden sm:block">Catálogo de peças · M4R 2.0 16V</div>
+        </div>
+      </a>
+
+      <!-- Quick Nav -->
+      <nav class="hidden md:flex items-center gap-1">
+        <a href="#modelo-3d" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-200 hover:text-white hover:bg-slate-800 transition">Modelo 3D</a>
+        <a href="#catalogo" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-200 hover:text-white hover:bg-slate-800 transition">Catálogo</a>
+        <a href="#manuais" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-200 hover:text-white hover:bg-slate-800 transition">Manuais</a>
+      </nav>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2">
+        <button id="header-search-btn" class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium border border-slate-700 transition">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+          </svg>
+          <span class="hidden sm:inline">Buscar</span>
+        </button>
+        <button id="open-request-modal-top" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-semibold transition shadow-sm">
+          <span>Pedir peça</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1">
+    <!-- Hero & Interactive 3D Viewer Section -->
+    <section id="modelo-3d" class="bg-slate-900 text-white border-b border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-6">
+          <div class="max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-semibold mb-3">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              Renault Fluence · Motor M4R 2.0 16V Flex (CVT / Manual)
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+              Garagem Fluence <span class="text-amber-400">·</span> Catálogo de peças
+            </h1>
+            <p class="mt-2.5 text-slate-300 text-sm sm:text-base leading-relaxed">
+              Catálogo exclusivo para o Renault Fluence 2.0 16V Flex aspirado, motor M4R, com câmbio CVT ou manual. Clique nos pontos numerados do modelo 3D para filtrar rapidamente cada sistema.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs text-slate-300">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700">
+              <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5"/></svg>
+              Arraste para girar · Toque nos pontos
+            </span>
+            <button id="reset-camera-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium transition">
+              Centralizar 3D
+            </button>
+          </div>
+        </div>
+
+        <!-- 3D Viewer Card -->
+        <div class="rounded-2xl overflow-hidden border border-slate-700/80 shadow-2xl bg-slate-950 relative">
+          <div id="viewer-container">
+            <div id="hotspots-layer" class="absolute inset-0 pointer-events-none"></div>
+
+            <!-- Floating Tooltip -->
+            <div id="hotspot-tooltip" class="hidden absolute bottom-4 left-4 right-4 sm:right-auto sm:max-w-sm bg-slate-900/95 backdrop-blur-md border border-amber-500/40 rounded-xl p-4 shadow-2xl z-30 transition-all">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span id="tooltip-num" class="w-5 h-5 rounded-full bg-amber-500 text-slate-950 text-xs font-extrabold flex items-center justify-center">1</span>
+                    <h3 id="tooltip-title" class="font-bold text-white text-sm">Suspensão e Direção</h3>
+                  </div>
+                  <p id="tooltip-desc" class="text-xs text-slate-300 mt-1.5 leading-relaxed">Amortecedores, molas, pivôs, bieletas, coxins e caixa de direção.</p>
+                </div>
+                <button id="tooltip-close" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition" aria-label="Fechar dica">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+              </div>
+              <div class="mt-3 flex items-center justify-between gap-3">
+                <span id="tooltip-count" class="text-[11px] font-medium text-amber-300">8 peças nesta categoria</span>
+                <button id="tooltip-filter-btn" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">
+                  Ver peças →
+                </button>
+              </div>
+            </div>
+
+            <!-- Subtle Bottom Right Helper -->
+            <div class="hidden sm:flex items-center gap-2 absolute bottom-4 right-4 px-3 py-1.5 rounded-full bg-slate-900/75 backdrop-blur border border-slate-700/80 text-[11px] text-slate-300 pointer-events-none z-20">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              Visualização interativa · Renault Fluence Sedan
+            </div>
+          </div>
+
+          <!-- Quick Legend Strip -->
+          <div class="bg-slate-900/95 border-t border-slate-800 px-4 py-3 overflow-x-auto no-scrollbar">
+            <div class="flex items-center gap-2 min-w-max" id="hotspot-legend"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Catalog Section -->
+    <section id="catalogo" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Catálogo de peças</h2>
+          <p class="text-sm text-slate-600 mt-1">Referências testadas e recomendadas pela comunidade para o motor M4R 2.0 16V Flex.</p>
+        </div>
+        <button id="open-request-modal" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition shadow-sm shrink-0">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          Pedir uma peça
+        </button>
+      </div>
+
+      <!-- Search & Filter Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 mb-8 space-y-4">
+        <div class="flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+            </svg>
+            <input
+              id="search-input"
+              type="text"
+              placeholder="Buscar no catálogo... (ex.: amortecedor, CVT, Bosch, vela)"
+              class="w-full pl-11 pr-10 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition"
+            />
+            <button id="clear-search-btn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1" aria-label="Limpar busca">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <label class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700 font-medium cursor-pointer select-none hover:bg-slate-100 transition shrink-0">
+            <input id="only-original-toggle" type="checkbox" class="rounded border-slate-300 text-amber-500 focus:ring-amber-500" />
+            <span>Apenas Original Renault</span>
+          </label>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div id="category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      </div>
+
+      <!-- Results Count -->
+      <div class="flex items-center justify-between mb-4 text-sm text-slate-600">
+        <span id="results-count">Mostrando 0 peças</span>
+        <button id="reset-filters-btn" class="hidden text-amber-700 hover:text-amber-800 font-semibold text-xs underline underline-offset-2">
+          Limpar filtros
+        </button>
+      </div>
+
+      <!-- Parts Grid -->
+      <div id="parts-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="hidden text-center py-16 px-4 bg-white rounded-2xl border border-slate-200">
+        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/></svg>
+        </div>
+        <h3 class="text-base font-bold text-slate-900">Nenhuma peça encontrada</h3>
+        <p class="text-sm text-slate-500 mt-1">Tente outro termo de busca ou limpe os filtros.</p>
+      </div>
+    </section>
+
+    <!-- Manuals & Guides Section -->
+    <section id="manuais" class="bg-white border-t border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Manuais e guias</h2>
+            <p class="text-sm text-slate-600 mt-1">Documentação técnica e tutoriais compartilhados pela comunidade.</p>
+          </div>
+        </div>
+        <div id="manuals-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: Report Expired Link -->
+  <div id="expired-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-6">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Link expirado?</h3>
+          <p class="text-sm text-slate-600 mt-0.5">Avise a comunidade sobre o anúncio de <strong id="expired-part-name" class="text-slate-900"></strong>.</p>
+        </div>
+        <button data-close-modal="expired-modal" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
       <form id="expired-form" class="space-y-3">
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Observação ou novo link (opcional)</label>
@@ -9,7 +318,21 @@
           <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">Enviar no WhatsApp</button>
         </div>
       </form>
-<!-- ... existing code ... -->
+    </div>
+  </div>
+
+  <!-- Modal: Request a Part -->
+  <div id="request-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-6">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Pedir uma peça</h3>
+          <p class="text-sm text-slate-600 mt-0.5">Não encontrou o que procura? Sugira uma peça para o catálogo.</p>
+        </div>
+        <button data-close-modal="request-modal" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
       <form id="request-form" class="space-y-3">
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Nome da peça *</label>
@@ -24,7 +347,805 @@
           <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">Enviar no WhatsApp</button>
         </div>
       </form>
-<!-- ... existing code ... -->
+    </div>
+  </div>
+
+  <!-- Modal: Category Detail View (Grouped List Style) -->
+  <div id="category-detail-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/65 backdrop-blur-sm">
+    <div class="bg-[#fbfaf6] text-slate-900 rounded-2xl border border-slate-200/90 shadow-2xl w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between gap-4 px-5 sm:px-8 py-5 border-b border-slate-200/90 bg-[#fbfaf6] shrink-0">
+        <div>
+          <h3 id="cat-detail-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Categoria</h3>
+          <p id="cat-detail-subtitle" class="text-xs text-slate-500 mt-1">Clique em um item para abrir o anúncio em nova aba.</p>
+        </div>
+        <button data-close-modal="category-detail-modal" class="w-10 h-10 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 flex items-center justify-center transition shadow-sm shrink-0" aria-label="Fechar categoria">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="cat-detail-body" class="overflow-y-auto px-5 sm:px-8 py-2 divide-y divide-slate-200/80 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-xl border border-slate-700 flex items-center gap-2 max-w-[90vw]">
+    <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+    <span id="toast-message">Mensagem</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DADOS DO CATÁLOGO
+    // =========================================================================
+    const CATEGORIES = [
+      { id: 'Suspensão e Direção', pin: 1, short: 'Suspensão', desc: 'Amortecedores, bieletas, bandejas, coxins, buchas e direção.', pos3d: { x: 1.45, y: 0.35, z: 0.92 } },
+      { id: 'Freios', pin: 2, short: 'Freios', desc: 'Discos dianteiros e traseiros, pastilhas e fluido DOT4.', pos3d: { x: -1.45, y: 0.35, z: 0.92 } },
+      { id: 'Motor e Câmbio', pin: 3, short: 'Motor/Câmbio', desc: 'Arrefecimento, velas, bobinas, coxins, CVT e compressor.', pos3d: { x: 1.5, y: 0.92, z: 0.0 } },
+      { id: 'Óleo e Filtros', pin: 4, short: 'Óleo/Filtros', desc: 'Óleo do motor, filtros de ar, cabine, combustível e CVT.', pos3d: { x: 1.05, y: 0.85, z: -0.78 } },
+      { id: 'Elétrica', pin: 5, short: 'Elétrica', desc: 'Bateria, alternador, regulador de voltagem e lâmpadas LED.', pos3d: { x: 2.25, y: 0.65, z: 0.62 } },
+      { id: 'Som Automotivo', pin: 6, short: 'Som', desc: 'Kit 2 vias, multimídia, moldura, chicote CANBUS e cabo OBD2.', pos3d: { x: 0.1, y: 0.72, z: 0.92 } },
+      { id: 'Estética Interna', pin: 7, short: 'Interna', desc: 'Limitadores, tapetes, ShiftPower, manopla e peças 3D.', pos3d: { x: -0.25, y: 1.05, z: 0.35 } },
+      { id: 'Carroceria/Estética externa', pin: 8, short: 'Externa', desc: 'Para-choque, grades, emblemas, retrovisor, Angel Eyes e peças 3D.', pos3d: { x: -0.35, y: 1.38, z: 0.0 } }
+    ];
+
+    const MANUALS_DATA = [
+      { title: 'Checklist de compra', desc: 'Tyrone Carrion e Fernando Medeiros · Fluence Clube no Telegram.', pages: '1 página', size: 'PDF', tag: 'PDF' },
+      { title: 'Fluidos e manutenção preventiva', desc: 'Tyrone Carrion e Fernando Medeiros · Fluence Clube no Telegram.', pages: '1 página', size: 'PDF', tag: 'PDF' },
+      { title: 'Lâmpadas do Fluence', desc: 'Tyrone Carrion e Fernando Medeiros · Fluence Clube no Telegram.', pages: '1 página', size: 'PDF', tag: 'PDF' },
+      { title: 'Manual de serviço do conjunto de direção', desc: 'Tyrone Carrion e Fernando Medeiros · Fluence Clube no Telegram.', pages: '23 páginas', size: 'PDF', tag: 'PDF' },
+      { title: 'Troca total do fluido de freio', desc: 'Tyrone Carrion, Fernando Medeiros e Paulo Carvalho · Fluence Clube no Telegram.', pages: '4 páginas', size: 'PDF', tag: 'PDF' },
+      { title: 'Válvula do radiador do CVT', desc: 'Tyrone Carrion e Fernando Medeiros · Fluence Clube no Telegram.', pages: '5 páginas', size: 'PDF', tag: 'PDF' },
+      { title: 'Comparativo de fluidos do CVT', desc: 'Tyrone Carrion e Fernando Medeiros · Fluence Clube no Telegram.', pages: '3 páginas', size: 'PDF', tag: 'PDF' },
+      { title: 'Manual de serviço do Fluence', desc: 'Tyrone Carrion e Fernando Medeiros · Fluence Clube no Telegram.', pages: '1.634 páginas', size: '90 MB', tag: 'PDF' },
+      { title: 'Módulos do Renault Fluence', desc: 'Tyrone Carrion e Fernando Medeiros · Fluence Clube no Telegram.', pages: '1 página', size: 'PDF', tag: 'PDF' },
+      { title: 'Comandos do DDT4ALL em português', desc: 'Tyrone Carrion e Fernando Medeiros · Fluence Clube no Telegram.', pages: '6 páginas', size: 'PDF', tag: 'PDF' },
+      { title: 'Troca do radiador', desc: 'Tyrone Carrion e Fernando Medeiros · Fluence Clube no Telegram.', pages: '9 páginas', size: 'PDF', tag: 'PDF' },
+      { title: 'Catálogo de produtos Yotta Parts', desc: 'Joiro Neto · Fluence Clube no Telegram.', pages: '4 páginas', size: 'PDF', tag: 'PDF' }
+    ];
+
+    const PARTS_DATA = [
+      // ===================== 1. SUSPENSÃO E DIREÇÃO =====================
+      { id: 1, name: 'Amortecedor Dianteiro', category: 'Suspensão e Direção', brand: 'KYB, Allen, Cofap', spec: '3 opções de marca disponíveis', original: false, url: 'https://meli.la/2kFdp6E', offers: [{ brand: 'KYB', url: 'https://meli.la/2kFdp6E', original: false }, { brand: 'Allen', url: 'https://meli.la/1CoeN43', original: false }, { brand: 'Cofap', url: 'https://meli.la/2qQamj9', original: false }] },
+      { id: 2, name: 'Amortecedor Traseiro', category: 'Suspensão e Direção', brand: 'Renault Original, KYB, Cofap, Axios Monroe, Nakata', spec: '5 opções de marca disponíveis', original: true, url: 'https://meli.la/2cZZpju', offers: [{ brand: 'Renault Original', url: 'https://meli.la/2cZZpju', original: true }, { brand: 'KYB', url: 'https://meli.la/2gNuydR', original: false }, { brand: 'Cofap', url: 'https://meli.la/1FH3aWu', original: false }, { brand: 'Axios Monroe', url: 'https://meli.la/173eRFg', original: false }, { brand: 'Nakata', url: 'https://meli.la/26MTq8M', original: false }] },
+      { id: 3, name: 'Bieleta Dianteira', category: 'Suspensão e Direção', brand: 'Renault Original, Cofap', spec: '2 opções de marca disponíveis', original: true, url: 'https://meli.la/33Kgxih', offers: [{ brand: 'Renault Original', url: 'https://meli.la/33Kgxih', original: true }, { brand: 'Cofap', url: 'https://meli.la/1QaKMGu', original: false }] },
+      { id: 4, name: 'Bandeja de Suspensão', category: 'Suspensão e Direção', brand: 'Renault Original', spec: 'Par, lado esquerdo e lado direito', original: true, url: 'https://meli.la/2iYGmUH', offers: [{ brand: 'Renault Original PAR', url: 'https://meli.la/2iYGmUH', original: true }, { brand: 'Renault Original Lado Esquerdo', url: 'https://meli.la/1pQ3MRx', original: true }, { brand: 'Renault Original Lado Direito', url: 'https://meli.la/11DYUCh', original: true }] },
+      { id: 5, name: 'Bucha da Barra Estabilizadora', category: 'Suspensão e Direção', brand: 'Sampel', spec: 'Suspensão dianteira', original: false, url: 'https://meli.la/19y7Dej', offers: [{ brand: 'Sampel', url: 'https://meli.la/19y7Dej', original: false }] },
+      { id: 6, name: 'Kit do Coxim do Amortecedor Dianteiro', category: 'Suspensão e Direção', brand: 'Renault Original', spec: '3 opções de anúncio', original: true, url: 'https://meli.la/1aa3yZ9', offers: [{ brand: 'Renault Original (opção 1)', url: 'https://meli.la/1aa3yZ9', original: true }, { brand: 'Renault Original (opção 2)', url: 'https://meli.la/2Z6BVt6', original: true }, { brand: 'Renault Original (opção 3)', url: 'https://meli.la/2wnwaZC', original: true }] },
+      { id: 7, name: 'Terminal de Direção', category: 'Suspensão e Direção', brand: 'TRW, Viemar, ZM', spec: '3 opções de marca disponíveis', original: false, url: 'https://meli.la/1mjg2fE', offers: [{ brand: 'TRW', url: 'https://meli.la/1mjg2fE', original: false }, { brand: 'Viemar', url: 'https://meli.la/1kXitfM', original: false }, { brand: 'ZM', url: 'https://meli.la/1CRJPmA', original: false }] },
+      { id: 8, name: 'Barra Axial', category: 'Suspensão e Direção', brand: 'Viemar, TRW, ZM', spec: '4 opções disponíveis', original: false, url: 'https://meli.la/32ybgjh', offers: [{ brand: 'Viemar', url: 'https://meli.la/32ybgjh', original: false }, { brand: 'TRW PAR', url: 'https://meli.la/31mi98U', original: false }, { brand: 'TRW UNIDADE', url: 'https://meli.la/1unb2Tj', original: false }, { brand: 'ZM', url: 'https://meli.la/2hrmLXm', original: false }] },
+      { id: 9, name: 'Rolamento da Roda Dianteira', category: 'Suspensão e Direção', brand: 'SNR, SKF', spec: '2 opções de marca disponíveis', original: false, url: 'https://meli.la/29XUQvH', offers: [{ brand: 'SNR', url: 'https://meli.la/29XUQvH', original: false }, { brand: 'SKF', url: 'https://meli.la/2VzL7bF', original: false }] },
+      { id: 10, name: 'Batente do Amortecedor Dianteiro', category: 'Suspensão e Direção', brand: 'Renault Original', spec: 'Peça original Renault', original: true, url: 'https://meli.la/16BDqFZ', offers: [{ brand: 'Renault Original', url: 'https://meli.la/16BDqFZ', original: true }] },
+      { id: 11, name: 'Protetor inferior do eixo traseiro', category: 'Suspensão e Direção', brand: 'Renault Original', spec: 'Peça original Renault', original: true, url: 'https://meli.la/1mPCmf3', offers: [{ brand: 'Renault Original', url: 'https://meli.la/1mPCmf3', original: true }] },
+      { id: 12, name: 'Bucha do eixo traseiro', category: 'Suspensão e Direção', brand: 'Renault Original, Sampel', spec: '2 opções de marca disponíveis', original: true, url: 'https://meli.la/28wpaXN', offers: [{ brand: 'Renault Original', url: 'https://meli.la/28wpaXN', original: true }, { brand: 'Sampel', url: 'https://meli.la/2MtY4j5', original: false }] },
+
+      // ===================== 2. FREIOS =====================
+      { id: 13, name: 'Disco de freio traseiro com rolamento', category: 'Freios', brand: 'FREMAX', spec: 'Par ou unidade', original: false, url: 'https://meli.la/1fPmUbW', offers: [{ brand: 'FREMAX PAR', url: 'https://meli.la/1fPmUbW', original: false }, { brand: 'FREMAX UNIDADE', url: 'https://meli.la/2XRKGZi', original: false }] },
+      { id: 14, name: 'Pastilha de freio traseira', category: 'Freios', brand: 'Renault Original', spec: 'Peça original Renault', original: true, url: 'https://meli.la/2nUJJ8q', offers: [{ brand: 'Renault Original', url: 'https://meli.la/2nUJJ8q', original: true }] },
+      { id: 15, name: 'Disco de freio dianteiro', category: 'Freios', brand: 'FREMAX, TRW', spec: 'Par ou unidade', original: false, url: 'https://meli.la/2m6sJfi', offers: [{ brand: 'FREMAX PAR', url: 'https://meli.la/2m6sJfi', original: false }, { brand: 'FREMAX UNIDADE', url: 'https://meli.la/1Jkjuki', original: false }, { brand: 'TRW PAR', url: 'https://meli.la/2L6yA9m', original: false }] },
+      { id: 16, name: 'Kit de pastilhas e discos de freio', category: 'Freios', brand: 'TRW', spec: 'Kit completo de freios', original: false, url: 'https://meli.la/2ELSDie', offers: [{ brand: 'TRW', url: 'https://meli.la/2ELSDie', original: false }] },
+      { id: 17, name: 'Kit de pastilhas dianteiras e traseiras', category: 'Freios', brand: 'SYL', spec: 'Jogo completo dianteiro e traseiro', original: false, url: 'https://meli.la/2tBzW86', offers: [{ brand: 'SYL', url: 'https://meli.la/2tBzW86', original: false }] },
+      { id: 18, name: 'Fluido de freio DOT4', category: 'Freios', brand: 'ACDelco, Bosch, DOT4 ATE, Motul, Tirreno', spec: '5 opções de marca disponíveis', original: false, url: 'https://meli.la/2DDSjcE', offers: [{ brand: 'ACDelco', url: 'https://meli.la/2DDSjcE', original: false }, { brand: 'Bosch', url: 'https://meli.la/2GpkL2Y', original: false }, { brand: 'DOT4 ATE', url: 'https://meli.la/1YemME6', original: false }, { brand: 'Motul', url: 'https://meli.la/17Bso9S', original: false }, { brand: 'Tirreno', url: 'https://meli.la/2oqRa58', original: false }] },
+
+      // ===================== 3. MOTOR E CÂMBIO =====================
+      { id: 19, name: 'Reservatório de Expansão', category: 'Motor e Câmbio', brand: 'Renault Original, Green Parts', spec: 'Sistema de arrefecimento', original: true, url: 'https://meli.la/1PjqAsr', offers: [{ brand: 'Renault Original', url: 'https://meli.la/1PjqAsr', original: true }, { brand: 'Green Parts', url: 'https://meli.la/32tDZQq', original: false }] },
+      { id: 20, name: 'Tampa Do Reservatorio Agua', category: 'Motor e Câmbio', brand: 'Renault Original, Fiat 1.4 BAR A878', spec: '4 opções disponíveis', original: true, url: 'https://meli.la/1ctuDLn', offers: [{ brand: 'Renault Original (opção 1)', url: 'https://meli.la/1ctuDLn', original: true }, { brand: 'Renault Original (opção 2)', url: 'https://meli.la/2obqkdN', original: true }, { brand: 'Renault Original (opção 3)', url: 'https://meli.la/2kYKpkV', original: true }, { brand: 'Fiat 1.4 BAR A878', url: 'https://meli.la/24n27Ar', original: false }] },
+      { id: 21, name: 'Radiador', category: 'Motor e Câmbio', brand: 'Renault Original, Denso', spec: '2 opções de marca disponíveis', original: true, url: 'https://meli.la/2XwNnP3', offers: [{ brand: 'Renault Original', url: 'https://meli.la/2XwNnP3', original: true }, { brand: 'Denso', url: 'https://meli.la/27vNVan', original: false }] },
+      { id: 22, name: 'Mangueira Superior do Radiador', category: 'Motor e Câmbio', brand: 'Renault Original', spec: '2 opções de anúncio', original: true, url: 'https://meli.la/2xJEnKZ', offers: [{ brand: 'Renault Original (opção 1)', url: 'https://meli.la/2xJEnKZ', original: true }, { brand: 'Renault Original (opção 2)', url: 'https://meli.la/2edE1sK', original: true }] },
+      { id: 23, name: 'Mangueira Agua Reservátorio', category: 'Motor e Câmbio', brand: 'Renault Original', spec: 'Peça original Renault', original: true, url: 'https://meli.la/1kucEAi', offers: [{ brand: 'Renault Original', url: 'https://meli.la/1kucEAi', original: true }] },
+      { id: 24, name: 'Par Mangueira Superior Inferior Radiador', category: 'Motor e Câmbio', brand: 'Renault Original', spec: 'Par de mangueiras do radiador', original: true, url: 'https://meli.la/1Aij46n', offers: [{ brand: 'Renault Original', url: 'https://meli.la/1Aij46n', original: true }] },
+      { id: 25, name: 'Mangueira Inferior Radiador', category: 'Motor e Câmbio', brand: 'Renault Original', spec: 'Peça original Renault', original: true, url: 'https://meli.la/14qTMNd', offers: [{ brand: 'Renault Original', url: 'https://meli.la/14qTMNd', original: true }] },
+      { id: 26, name: 'Mangueira Do Filtro De Ar Fluence 2.0 16v M4r 165781165r', category: 'Motor e Câmbio', brand: 'Renault Original, Venda Internacional', spec: 'Código 165781165R · Motor M4R · 2 opções', original: true, url: 'https://meli.la/2iPzKH9', offers: [{ brand: 'Renault Original', url: 'https://meli.la/2iPzKH9', original: true }, { brand: 'Venda Internacional', url: 'https://meli.la/2WjRkoJ', original: false }] },
+      { id: 27, name: 'Velas de Ignição', category: 'Motor e Câmbio', brand: 'NGK, Bosch', spec: '2 opções de marca disponíveis', original: false, url: 'https://meli.la/1EakDL5', offers: [{ brand: 'NGK', url: 'https://meli.la/1EakDL5', original: false }, { brand: 'Bosch', url: 'https://meli.la/1YZuUgn', original: false }] },
+      { id: 28, name: 'Coxim do Motor', category: 'Motor e Câmbio', brand: 'Renault Original, ShockBRAS', spec: 'Lado esquerdo e lado direito', original: true, url: 'https://meli.la/1YojhuE', offers: [{ brand: 'Renault Original Lado Esquerdo', url: 'https://meli.la/1YojhuE', original: true }, { brand: 'ShockBRAS Lado direito', url: 'https://meli.la/1SJhZMe', original: false }] },
+      { id: 29, name: 'Coxim do câmbio', category: 'Motor e Câmbio', brand: 'Renault Original, BRH PARTS', spec: 'Inferior e superior', original: true, url: 'https://meli.la/1TJqLNn', offers: [{ brand: 'Renault Original Inferior', url: 'https://meli.la/1TJqLNn', original: true }, { brand: 'Renault Original Superior', url: 'https://meli.la/1ZeoxZP', original: true }, { brand: 'BRH PARTS Superior', url: 'https://meli.la/1TJqLNn', original: false }] },
+      { id: 30, name: 'Correia do Alternador', category: 'Motor e Câmbio', brand: 'Renault Original, Renotech', spec: '2 opções de marca disponíveis', original: true, url: 'https://meli.la/2WSWg79', offers: [{ brand: 'Renault Original', url: 'https://meli.la/2WSWg79', original: true }, { brand: 'Renotech', url: 'https://meli.la/2bvHA1w', original: false }] },
+      { id: 31, name: 'Tensor Da Correia Do Alternador', category: 'Motor e Câmbio', brand: 'Renault Original', spec: 'Peça original Renault', original: true, url: 'https://meli.la/2GRbu3H', offers: [{ brand: 'Renault Original', url: 'https://meli.la/2GRbu3H', original: true }] },
+      { id: 32, name: 'Bicos Injetores', category: 'Motor e Câmbio', brand: 'Renault Original, Bosch', spec: '3 opções disponíveis', original: true, url: 'https://meli.la/13V34f4', offers: [{ brand: 'Renault Original', url: 'https://meli.la/13V34f4', original: true }, { brand: 'Bosch', url: 'https://meli.la/18iJHcv', original: false }, { brand: 'Renault Original Unidade', url: 'https://meli.la/1Xi3g9b', original: true }] },
+      { id: 33, name: 'Filtro de óleo do trocador de calor do CVT', category: 'Motor e Câmbio', brand: 'Renault Original', spec: 'Manutenção câmbio CVT', original: true, url: 'https://meli.la/33mkGtG', offers: [{ brand: 'Renault Original', url: 'https://meli.la/33mkGtG', original: true }] },
+      { id: 34, name: 'Filtro interno do câmbio CVT', category: 'Motor e Câmbio', brand: 'Renault Original, Mahle', spec: '2 opções de marca disponíveis', original: true, url: 'https://meli.la/18mxWGB', offers: [{ brand: 'Renault Original', url: 'https://meli.la/18mxWGB', original: true }, { brand: 'Mahle', url: 'https://meli.la/1gNBpaQ', original: false }] },
+      { id: 35, name: 'Junta do cárter do câmbio CVT', category: 'Motor e Câmbio', brand: 'Renault Original', spec: 'Vedação do cárter CVT', original: true, url: 'https://meli.la/1AyCEP1', offers: [{ brand: 'Renault Original', url: 'https://meli.la/1AyCEP1', original: true }] },
+      { id: 36, name: 'Retentor do semieixo', category: 'Motor e Câmbio', brand: 'Renault Original', spec: 'Peça original Renault', original: true, url: 'https://meli.la/1gPiiuN', offers: [{ brand: 'Renault Original', url: 'https://meli.la/1gPiiuN', original: true }] },
+      { id: 37, name: 'Caixa ressonadora de ar', category: 'Motor e Câmbio', brand: 'Renault Original', spec: 'Peça original Renault', original: true, url: 'https://meli.la/1NxtxLr', offers: [{ brand: 'Renault Original', url: 'https://meli.la/1NxtxLr', original: true }] },
+      { id: 38, name: 'Bobina de ignição', category: 'Motor e Câmbio', brand: 'Renault Original, Bosch', spec: 'Ignição do motor M4R', original: true, url: 'https://meli.la/2AebFvb', offers: [{ brand: 'Renault Original / Bosch', url: 'https://meli.la/2AebFvb', original: true }] },
+      { id: 39, name: 'Sonda lambda', category: 'Motor e Câmbio', brand: 'Bosch', spec: 'Sensor de oxigênio', original: false, url: 'https://meli.la/15YjMUg', offers: [{ brand: 'Bosch', url: 'https://meli.la/15YjMUg', original: false }] },
+      { id: 40, name: 'Junta da tampa de válvulas', category: 'Motor e Câmbio', brand: 'Sabó', spec: 'Vedação superior do motor', original: false, url: 'https://meli.la/33RQQ6C', offers: [{ brand: 'Sabó', url: 'https://meli.la/33RQQ6C', original: false }] },
+      { id: 41, name: 'Válvula termostática', category: 'Motor e Câmbio', brand: 'MTE, Mahle', spec: 'Opções 95 °C e 82 °C', original: false, url: 'https://meli.la/2yjSgLA', offers: [{ brand: 'MTE 95 Graus', url: 'https://meli.la/2yjSgLA', original: false }, { brand: 'Mahle 82 Graus', url: 'https://meli.la/1wGBvZB', original: false }, { brand: 'MTE 82 Graus', url: 'https://meli.la/2eaFaJD', original: false }] },
+      { id: 42, name: 'Fluido do câmbio CVT', category: 'Motor e Câmbio', brand: 'Lubrax, Mobil', spec: '2 opções de marca disponíveis', original: false, url: 'https://meli.la/2Bk3x8U', offers: [{ brand: 'Lubrax', url: 'https://meli.la/2Bk3x8U', original: false }, { brand: 'Mobil', url: 'https://meli.la/2nPcori', original: false }] },
+      { id: 43, name: 'Bomba d’água', category: 'Motor e Câmbio', brand: 'Takao, Renault Original', spec: '2 opções de marca disponíveis', original: true, url: 'https://meli.la/2mFCaXS', offers: [{ brand: 'Takao', url: 'https://meli.la/2mFCaXS', original: false }, { brand: 'Renault Original', url: 'https://meli.la/2UGZUHb', original: true }] },
+      { id: 44, name: 'Sobrecárter com bomba de óleo', category: 'Motor e Câmbio', brand: 'Renault Original', spec: 'Peça original Renault', original: true, url: 'https://meli.la/24SPj2k', offers: [{ brand: 'Renault Original', url: 'https://meli.la/24SPj2k', original: true }] },
+      { id: 45, name: 'Anel de vedação do bujão do cárter', category: 'Motor e Câmbio', brand: 'Renault Original', spec: 'Vedação para troca de óleo', original: true, url: 'https://meli.la/1aDfWmN', offers: [{ brand: 'Renault Original', url: 'https://meli.la/1aDfWmN', original: true }] },
+      { id: 46, name: 'Reservatório de partida a frio', category: 'Motor e Câmbio', brand: 'Renault Original', spec: 'Peça original Renault', original: true, url: 'https://meli.la/27HDCKz', offers: [{ brand: 'Renault Original', url: 'https://meli.la/27HDCKz', original: true }] },
+      { id: 97, name: 'Kit 4 Unidades Aditivo Radiador Rosa Pronto Para Uso Paraflu', category: 'Motor e Câmbio', brand: 'Paraflu', spec: 'Pronto para uso · Orgânico e anticorrosivo · 4 litros', original: false, url: 'https://meli.la/2x5Rv4v', offers: [{ brand: 'Paraflu', url: 'https://meli.la/2x5Rv4v', original: false }] },
+      { id: 103, name: 'Compressor Renault Fluence 2.0 - 12 Volts Oem: 926009541r', category: 'Motor e Câmbio', brand: 'Royce Connect', spec: '12V · Polia 6PK 120mm · OEM: 926009541R · Ar-condicionado', original: false, url: 'https://meli.la/1yoH5fx', offers: [{ brand: 'Royce Connect', url: 'https://meli.la/1yoH5fx', original: false }] },
+
+      // ===================== 4. ÓLEO E FILTROS =====================
+      { id: 47, name: 'Óleo do Motor', category: 'Óleo e Filtros', brand: 'Elf, Motul, Castrol, Quartz', spec: '5 opções disponíveis', original: false, url: 'https://meli.la/2BQnyiB', offers: [{ brand: 'Elf', url: 'https://meli.la/2BQnyiB', original: false }, { brand: 'Motul', url: 'https://meli.la/1oD5cVu', original: false }, { brand: 'Castrol', url: 'https://meli.la/2VCs6sa', original: false }, { brand: 'Quartz', url: 'https://meli.la/2hiWjHP', original: false }, { brand: 'Motul Alternativa 2', url: 'https://meli.la/2Wdp7Ee', original: false }] },
+      { id: 48, name: 'Filtro de óleo do trocador de calor do CVT', category: 'Óleo e Filtros', brand: 'Renault Original, Mannfilter', spec: '2 opções de marca disponíveis', original: true, url: 'https://meli.la/2EYCS3V', offers: [{ brand: 'Renault Original', url: 'https://meli.la/2EYCS3V', original: true }, { brand: 'Mannfilter', url: 'https://meli.la/1y57LPK', original: false }] },
+      { id: 49, name: 'Filtro de ar do motor', category: 'Óleo e Filtros', brand: 'Renault Original, Inflow', spec: '3 opções disponíveis', original: true, url: 'https://meli.la/1qD6kTJ', offers: [{ brand: 'Renault Original (opção 1)', url: 'https://meli.la/1qD6kTJ', original: true }, { brand: 'Renault Original (opção 2)', url: 'https://meli.la/1YzfgeB', original: true }, { brand: 'Inflow', url: 'https://meli.la/15gHq5B', original: false }] },
+      { id: 50, name: 'Filtro do ar-condicionado', category: 'Óleo e Filtros', brand: 'Renault Original, Wega', spec: 'Filtro de cabine', original: true, url: 'https://meli.la/11wwydn', offers: [{ brand: 'Renault Original', url: 'https://meli.la/11wwydn', original: true }, { brand: 'Wega', url: 'https://meli.la/2c35qB2', original: false }] },
+      { id: 51, name: 'Filtro de combustível', category: 'Óleo e Filtros', brand: 'Mannfilter', spec: 'Linha de combustível', original: false, url: 'https://meli.la/1KYEtmf', offers: [{ brand: 'Mannfilter', url: 'https://meli.la/1KYEtmf', original: false }] },
+
+      // ===================== 5. ELÉTRICA =====================
+      { id: 52, name: 'Bateria', category: 'Elétrica', brand: 'Heliar, ACDelco, Pioneiro', spec: '3 opções de marca disponíveis', original: false, url: 'https://meli.la/1DaJGvy', offers: [{ brand: 'Heliar', url: 'https://meli.la/1DaJGvy', original: false }, { brand: 'ACDelco', url: 'https://meli.la/2ERe9oo', original: false }, { brand: 'Pioneiro', url: 'https://meli.la/152VGn8', original: false }] },
+      { id: 53, name: 'Alternador', category: 'Elétrica', brand: 'Renault Original', spec: 'Peça original Renault', original: true, url: 'https://meli.la/1HPxjFf', offers: [{ brand: 'Renault Original', url: 'https://meli.la/1HPxjFf', original: true }] },
+      { id: 54, name: 'Regulador de voltagem do alternador', category: 'Elétrica', brand: 'Valeo', spec: 'Sistema de carga', original: false, url: 'https://meli.la/2uHPYCo', offers: [{ brand: 'Valeo', url: 'https://meli.la/2uHPYCo', original: false }] },
+      { id: 55, name: 'Escovas do regulador de voltagem', category: 'Elétrica', brand: 'Valeo', spec: 'Reparo do alternador', original: false, url: 'https://meli.la/2rbYpLs', offers: [{ brand: 'Valeo', url: 'https://meli.la/2rbYpLs', original: false }] },
+      { id: 56, name: 'Lampadas Led', category: 'Elétrica', brand: 'DawnKnight, Asx, Higoogoo', spec: '6 opções disponíveis', original: false, url: 'https://meli.la/2iUFr1F', offers: [{ brand: 'DawnKnight K5c 600k', url: 'https://meli.la/2iUFr1F', original: false }, { brand: 'DawnKnight K5c Plus 600k', url: 'https://meli.la/16EwfAu', original: false }, { brand: 'DawnKnigh P7 Plus 600k', url: 'https://meli.la/2WCs25K', original: false }, { brand: 'Asx', url: 'https://meli.la/1RtZBmN', original: false }, { brand: 'Higoogoo G80', url: 'https://meli.la/13HVtun', original: false }, { brand: 'Higoogoo G45', url: 'https://meli.la/2Us5Sbc', original: false }] },
+
+      // ===================== 6. SOM AUTOMOTIVO =====================
+      { id: 57, name: 'Kit 2 Vias', category: 'Som Automotivo', brand: 'RELM, OPHERA', spec: '2 opções de marca disponíveis', original: false, url: 'https://meli.la/1ZqMrFq', offers: [{ brand: 'RELM', url: 'https://meli.la/1ZqMrFq', original: false }, { brand: 'OPHERA', url: 'https://meli.la/2FcfJcG', original: false }] },
+      { id: 58, name: 'Multimídia Octacore 4+64gb', category: 'Som Automotivo', brand: 'Soaudio', spec: 'Central multimídia Android', original: false, url: 'https://meli.la/1vaoEeh', offers: [{ brand: 'Soaudio', url: 'https://meli.la/1vaoEeh', original: false }] },
+      { id: 59, name: 'Moldura Multimidia', category: 'Som Automotivo', brand: 'Soaudio', spec: 'Acabamento do painel', original: false, url: 'https://meli.la/1Y7UGzk', offers: [{ brand: 'Soaudio', url: 'https://meli.la/1Y7UGzk', original: false }] },
+      { id: 60, name: 'Chicote Canbus', category: 'Som Automotivo', brand: 'Soaudio, Aks', spec: '2 opções de marca disponíveis', original: false, url: 'https://meli.la/1ze6EoJ', offers: [{ brand: 'Soaudio', url: 'https://meli.la/1ze6EoJ', original: false }, { brand: 'Aks', url: 'https://meli.la/2FVmvw2', original: false }] },
+      { id: 61, name: 'Cabo Obd2 Extensor Grande 1.5 Metros 16 Pinos Automotivo Ca', category: 'Som Automotivo', brand: '', spec: 'Extensor OBD2 de 1,5m (16 pinos)', original: false, url: 'https://meli.la/2QphSUe', offers: [{ brand: '', url: 'https://meli.la/2QphSUe', original: false }] },
+
+      // ===================== 7. ESTÉTICA INTERNA =====================
+      { id: 62, name: 'Limitador Porta Dianteira', category: 'Estética Interna', brand: 'Renault Original', spec: 'Peça original Renault', original: true, url: 'https://meli.la/2dFE9oD', offers: [{ brand: 'Renault Original', url: 'https://meli.la/2dFE9oD', original: true }] },
+      { id: 63, name: 'Limitador Porta Traseira', category: 'Estética Interna', brand: 'Renault Original', spec: 'Peça original Renault', original: true, url: 'https://meli.la/1pJXUG8', offers: [{ brand: 'Renault Original', url: 'https://meli.la/1pJXUG8', original: true }] },
+      { id: 64, name: 'ShiftPower', category: 'Estética Interna', brand: 'Faaftech', spec: 'Módulo de resposta do acelerador', original: false, url: 'https://meli.la/1mnxFzs', offers: [{ brand: 'Faaftech', url: 'https://meli.la/1mnxFzs', original: false }] },
+      { id: 65, name: 'Tapete Traseiro', category: 'Estética Interna', brand: '', spec: '', original: false, url: 'https://meli.la/1WW54Xe', offers: [{ brand: '', url: 'https://meli.la/1WW54Xe', original: false }] },
+      { id: 66, name: 'KIT Tapete Fluence Capacho Kapazi Premium Sob Medida 2010 A 2018', category: 'Estética Interna', brand: '', spec: 'Sob medida 2010 a 2018', original: false, url: 'https://meli.la/1XQHoTz', offers: [{ brand: '', url: 'https://meli.la/1XQHoTz', original: false }] },
+      { id: 67, name: 'Defletor De Ar Do Radiador', category: 'Estética Interna', brand: 'Renault Original', spec: 'Peça original Renault', original: true, url: 'https://meli.la/2stQ2yM', offers: [{ brand: 'Renault Original', url: 'https://meli.la/2stQ2yM', original: true }] },
+      { id: 68, name: 'Manopla Alavanca De Marchas', category: 'Estética Interna', brand: '', spec: '', original: false, url: 'https://meli.la/1TAJR4p', offers: [{ brand: '', url: 'https://meli.la/1TAJR4p', original: false }] },
+      { id: 69, name: 'Puxador Impressão 3d Persiana Renault Fluence', category: 'Estética Interna', brand: '3D', spec: 'Impressão 3D', original: false, url: 'https://meli.la/1gDqt3R', offers: [{ brand: '3D', url: 'https://meli.la/1gDqt3R', original: false }] },
+      { id: 70, name: 'Porta Objetos Impressão 3d Painel', category: 'Estética Interna', brand: '3D', spec: 'Impressão 3D', original: false, url: 'https://meli.la/13t41cy', offers: [{ brand: '3D', url: 'https://meli.la/13t41cy', original: false }] },
+      { id: 71, name: 'Suporte Celular Console Central Renault Fluence Com Gaveta', category: 'Estética Interna', brand: '3D', spec: 'Impressão 3D', original: false, url: 'https://meli.la/1zQmfeg', offers: [{ brand: '3D', url: 'https://meli.la/1zQmfeg', original: false }] },
+      { id: 72, name: 'Tampa Apoio De Braço Console Central Fluence Impressão3d Abs', category: 'Estética Interna', brand: '3D', spec: 'Impressão 3D ABS', original: false, url: 'https://meli.la/2skkh7W', offers: [{ brand: '3D', url: 'https://meli.la/2skkh7W', original: false }] },
+      { id: 73, name: 'Impressão 3d Abs Tampa Esguicho Farol', category: 'Estética Interna', brand: '3D', spec: 'Impressão 3D ABS', original: false, url: 'https://meli.la/2KsKpeS', offers: [{ brand: '3D', url: 'https://meli.la/2KsKpeS', original: false }] },
+      { id: 74, name: 'Moldura De Coifa De Cambio Manual - Renault Fluence', category: 'Estética Interna', brand: '3D', spec: 'Impressão 3D', original: false, url: 'https://meli.la/1Lhhic9', offers: [{ brand: '3D', url: 'https://meli.la/1Lhhic9', original: false }] },
+      { id: 75, name: 'Comando Vidros Lado Motorista 2008 À 2016', category: 'Estética Interna', brand: '', spec: '2008 a 2016', original: false, url: 'https://meli.la/2VF3fDf', offers: [{ brand: '', url: 'https://meli.la/2VF3fDf', original: false }] },
+
+      // ===================== 8. CARROCERIA/ESTÉTICA EXTERNA =====================
+      { id: 76, name: 'Par Do Guia Parachoque Dianteiro', category: 'Carroceria/Estética externa', brand: 'Renault Original', spec: 'Peça original Renault', original: true, url: 'https://meli.la/2w91S5m', offers: [{ brand: 'Renault Original', url: 'https://meli.la/2w91S5m', original: true }] },
+      { id: 77, name: 'Acabamento lateral da churrasqueira do para-brisa', category: 'Carroceria/Estética externa', brand: 'Renault Original', spec: 'Peça original Renault', original: true, url: 'https://meli.la/18aAGLh', offers: [{ brand: 'Renault Original', url: 'https://meli.la/18aAGLh', original: true }] },
+      { id: 78, name: 'Tampa do reservatório do limpador do para-brisa', category: 'Carroceria/Estética externa', brand: 'Renault Original', spec: 'Peça original Renault', original: true, url: 'https://meli.la/2rkbDe5', offers: [{ brand: 'Renault Original', url: 'https://meli.la/2rkbDe5', original: true }] },
+      { id: 79, name: 'Para-choque dianteiro', category: 'Carroceria/Estética externa', brand: 'Renault Original', spec: 'Peça original Renault', original: true, url: 'https://meli.la/16w1gkm', offers: [{ brand: 'Renault Original', url: 'https://meli.la/16w1gkm', original: true }] },
+      { id: 80, name: 'Palheta do limpador do para-brisa', category: 'Carroceria/Estética externa', brand: 'Bosch, Cinoy', spec: '2 opções de marca disponíveis', original: false, url: 'https://meli.la/1kt7LAW', offers: [{ brand: 'Bosch', url: 'https://meli.la/1kt7LAW', original: false }, { brand: 'Cinoy', url: 'https://meli.la/1C8Wt47', original: false }] },
+      { id: 81, name: 'Aerofólio', category: 'Carroceria/Estética externa', brand: '', spec: '', original: false, url: 'https://meli.la/2ifQsWc', offers: [{ brand: '', url: 'https://meli.la/2ifQsWc', original: false }] },
+      { id: 82, name: 'Soleira', category: 'Carroceria/Estética externa', brand: 'Porta-Malas, Parachoque', spec: '2 opções disponíveis', original: false, url: 'https://meli.la/333h4fj', offers: [{ brand: 'Porta-Malas', url: 'https://meli.la/333h4fj', original: false }, { brand: 'Parachoque', url: 'https://meli.la/1RBRX9e', original: false }] },
+      { id: 83, name: 'Parabarro Dianteiro', category: 'Carroceria/Estética externa', brand: 'Renault Original', spec: 'Lado direito e esquerdo', original: true, url: 'https://meli.la/2Pcv6RL', offers: [{ brand: 'Renault Original Direito', url: 'https://meli.la/2Pcv6RL', original: true }, { brand: 'Renault Original Esquerdo', url: 'https://meli.la/2Pcv6RL', original: true }] },
+      { id: 84, name: 'Capa Caixa Bateria', category: 'Carroceria/Estética externa', brand: '3D', spec: 'Impressão 3D', original: false, url: 'https://meli.la/1ZhR18Q', offers: [{ brand: '3D', url: 'https://meli.la/1ZhR18Q', original: false }] },
+      { id: 85, name: 'Tampa Tanque Combustível', category: 'Carroceria/Estética externa', brand: '3D', spec: 'Impressão 3D', original: false, url: 'https://meli.la/2xNg6BC', offers: [{ brand: '3D', url: 'https://meli.la/2xNg6BC', original: false }] },
+      { id: 86, name: 'Tampa Impressa Em 3d Farol De Milha Neblina', category: 'Carroceria/Estética externa', brand: '3D', spec: 'Impressão 3D', original: false, url: 'https://meli.la/2EMwPnw', offers: [{ brand: '3D', url: 'https://meli.la/2EMwPnw', original: false }] },
+      { id: 87, name: 'Duto entrada de ar', category: 'Carroceria/Estética externa', brand: '3D', spec: 'Impressão 3D', original: false, url: 'https://meli.la/2GjSgiV', offers: [{ brand: '3D', url: 'https://meli.la/2GjSgiV', original: false }] },
+      { id: 88, name: 'Duto De Entrada De Ar + Conexão', category: 'Carroceria/Estética externa', brand: '3D', spec: 'Impressão 3D', original: false, url: 'https://meli.la/2HCz4Sn', offers: [{ brand: '3D', url: 'https://meli.la/2HCz4Sn', original: false }] },
+      { id: 89, name: 'Capa Módulo Ecu + Duto De Ar Renault Fluence - Impressão 3d', category: 'Carroceria/Estética externa', brand: '3D', spec: 'Impressão 3D', original: false, url: 'https://meli.la/2CujsK8', offers: [{ brand: '3D', url: 'https://meli.la/2CujsK8', original: false }] },
+      { id: 90, name: 'Capa Modulo Ecu Renault Fluence Impressao 3d Abs Preto', category: 'Carroceria/Estética externa', brand: '3D', spec: 'Impressão 3D ABS Preto', original: false, url: 'https://meli.la/2HSjzJp', offers: [{ brand: '3D', url: 'https://meli.la/2HSjzJp', original: false }] },
+      { id: 91, name: 'Kit Capa Bateria + Capa Módulo Ecu + Duto De Ar Renault Fluence 11/18 Abs 3d Preto', category: 'Carroceria/Estética externa', brand: '3D', spec: 'Impressão 3D ABS Preto · 2011–2018', original: false, url: 'https://meli.la/2rzdCpt', offers: [{ brand: '3D', url: 'https://meli.la/2rzdCpt', original: false }] },
+      { id: 92, name: 'Capa Caixa Bateria Renault Fluence 11/18 Abs 3d', category: 'Carroceria/Estética externa', brand: '3D', spec: 'Impressão 3D ABS · 2011–2018', original: false, url: 'https://meli.la/2EKA6Gb', offers: [{ brand: '3D', url: 'https://meli.la/2EKA6Gb', original: false }] },
+      { id: 93, name: 'Tampa De Acesso Farol De Milha', category: 'Carroceria/Estética externa', brand: '3D', spec: 'Impressão 3D', original: false, url: 'https://meli.la/1nGoGM5', offers: [{ brand: '3D', url: 'https://meli.la/1nGoGM5', original: false }] },
+      { id: 94, name: 'Bigode Frontal - Bigode - Renault Fluence Gt - 2012- 2014', category: 'Carroceria/Estética externa', brand: '3D', spec: 'Impressão 3D · Fluence GT 2012–2014', original: false, url: 'https://meli.la/2PjrLAz', offers: [{ brand: '3D', url: 'https://meli.la/2PjrLAz', original: false }] },
+      { id: 95, name: 'Spoiler Traseiro Para Renault Fluence - Impressão 3d Em Abs', category: 'Carroceria/Estética externa', brand: '3D', spec: 'Impressão 3D em ABS', original: false, url: 'https://meli.la/2dWXqq2', offers: [{ brand: '3D', url: 'https://meli.la/2dWXqq2', original: false }] },
+      { id: 96, name: 'Par Borracha De Porta Dianteira Ou Traseira', category: 'Carroceria/Estética externa', brand: '', spec: 'Par de borrachas de vedação', original: false, url: 'https://meli.la/1d9eJtE', offers: [{ brand: '', url: 'https://meli.la/1d9eJtE', original: false }] },
+      { id: 98, name: 'Angel Eyes Led Drl P/ Fluence', category: 'Carroceria/Estética externa', brand: 'EXPAMP', spec: 'Soft Light · Full LED 12V · IP65 · Par (02 peças)', original: false, url: 'https://meli.la/2VuFrPx', offers: [{ brand: 'EXPAMP', url: 'https://meli.la/2VuFrPx', original: false }] },
+      { id: 99, name: 'Retrovisor Fluence 2010 A 2018 Eletrico Com Pisca', category: 'Carroceria/Estética externa', brand: 'Lado Esquerdo/Motorista, Lado Direito/Passageiro', spec: 'Elétrico com pisca · 2010 a 2018', original: false, url: 'https://meli.la/1L3QKH9', offers: [{ brand: 'Lado Esquerdo/Motorista', url: 'https://meli.la/1L3QKH9', original: false }, { brand: 'Lado Direito/Passageiro', url: 'https://meli.la/1L3QKH9', original: false }] },
+      { id: 100, name: 'Grade Central Parachoque Fluence 2010 2011 2012 2013', category: 'Carroceria/Estética externa', brand: '', spec: 'Para-choque dianteiro · 2010 a 2013', original: false, url: 'https://meli.la/2K3yPoD', offers: [{ brand: '', url: 'https://meli.la/2K3yPoD', original: false }] },
+      { id: 101, name: 'Jogo Emblema Renault Cromado Centro Roda Calota Boton 5cm', category: 'Carroceria/Estética externa', brand: '', spec: 'Centro de roda / Calota · Boton 5cm cromado', original: false, url: 'https://meli.la/1tHWxxf', offers: [{ brand: '', url: 'https://meli.la/1tHWxxf', original: false }] },
+      { id: 102, name: 'Emblema Grade Dianteira Fluence 2011 Em Diante 628950019r', category: 'Carroceria/Estética externa', brand: '', spec: 'Grade dianteira · 2011 em diante · Cód. 628950019R', original: false, url: 'https://meli.la/2UnchAC', offers: [{ brand: '', url: 'https://meli.la/2UnchAC', original: false }] }
+    ];
+
+    // =========================================================================
+    // 2. ESTADO DA APLICAÇÃO
+    // =========================================================================
+    let state = {
+      category: 'Todas',
+      search: '',
+      onlyOriginal: false,
+      activePin: null
+    };
+
+    // =========================================================================
+    // 3. RENDERIZAÇÃO DO CATÁLOGO E MANUAIS
+    // =========================================================================
+    function renderCategoryPills() {
+      const container = document.getElementById('category-pills');
+      if (!container) return;
+      const pills = [
+        { id: 'Todas', label: 'Todas', count: PARTS_DATA.length },
+        ...CATEGORIES.map(c => ({
+          id: c.id,
+          label: c.id,
+          count: PARTS_DATA.filter(p => p.category === c.id).length
+        }))
+      ];
+
+      container.innerHTML = pills.map(p => {
+        const active = state.category === p.id;
+        return `
+          <button
+            data-cat="${p.id}"
+            class="cat-pill shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition ${
+              active
+                ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+            }"
+          >
+            <span>${p.label}</span>
+            <span class="px-1.5 py-0.5 rounded-md text-[11px] font-bold ${
+              active ? 'bg-amber-500 text-slate-950' : 'bg-slate-200/80 text-slate-600'
+            }">${p.count}</span>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.cat-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cat = btn.dataset.cat;
+          selectCategory(cat, false);
+          if (cat !== 'Todas') {
+            openCategoryDetailModal(cat);
+          }
+        });
+      });
+    }
+
+    function getBrandBadgeHtml(part) {
+      const b = (part.brand || '').toLowerCase();
+      if (part.original || b.includes('original renault')) {
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#e8eadb] text-[#222] text-[11px] font-semibold border border-[#d6d9c5] whitespace-nowrap align-middle"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L5 12l7 10 7-10L12 2z"/><path d="M12 7v10"/></svg>Original Renault</span>`;
+      }
+      if (!b.trim()) return '';
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-bold whitespace-nowrap align-middle">${part.brand}</span>`;
+    }
+
+    function openCategoryDetailModal(catName) {
+      const titleEl = document.getElementById('cat-detail-title');
+      const subtitleEl = document.getElementById('cat-detail-subtitle');
+      const bodyEl = document.getElementById('cat-detail-body');
+      const parts = PARTS_DATA.filter(p => p.category === catName);
+
+      titleEl.textContent = catName;
+      subtitleEl.textContent = `${parts.length} ${parts.length === 1 ? 'item' : 'itens'} · Clique para abrir o anúncio em nova aba.`;
+
+      if (parts.length === 0) {
+        bodyEl.innerHTML = `<div class="py-12 text-center text-sm text-slate-500">Nenhuma peça cadastrada nesta categoria ainda.</div>`;
+        openModal('category-detail-modal');
+        return;
+      }
+
+      const groupsMap = new Map();
+      parts.forEach(part => {
+        const gTitle = (part.subcategory && part.subcategory.trim()) ? part.subcategory.trim() : part.name;
+        if (!groupsMap.has(gTitle)) groupsMap.set(gTitle, []);
+        groupsMap.get(gTitle).push(part);
+      });
+
+      let html = '';
+      groupsMap.forEach((items, groupName) => {
+        const rowsHtml = items.map(part => {
+          const offers = (Array.isArray(part.offers) && part.offers.length > 0)
+            ? part.offers
+            : [{ brand: part.brand, url: part.url, original: part.original }];
+
+          return offers.map(offer => `
+            <div class="flex items-start sm:items-center justify-between gap-4 py-1.5">
+              <a href="${offer.url}" target="_blank" rel="noopener noreferrer" class="group flex flex-wrap items-center gap-x-2 gap-y-1 text-sm sm:text-[15px] text-slate-900 hover:text-amber-800 transition leading-snug">
+                ${getBrandBadgeHtml({ brand: offer.brand, original: offer.original || part.original })}
+                <span class="underline underline-offset-4 decoration-slate-400 group-hover:decoration-amber-600 font-medium">${part.name}</span>
+              </a>
+              <div class="flex items-center gap-3 shrink-0 pt-0.5 sm:pt-0">
+                <a href="${offer.url}" target="_blank" rel="noopener noreferrer" class="text-slate-600 hover:text-slate-900 transition" title="Abrir anúncio">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 17L17 7M7 7h10v10"/></svg>
+                </a>
+                <button type="button" data-detail-report="${part.name.replace(/"/g, '&quot;')}" class="cat-detail-expired-btn text-xs sm:text-[13px] font-medium text-slate-600 hover:text-rose-600 underline underline-offset-4 decoration-slate-300 hover:decoration-rose-500 transition">
+                  Expirou?
+                </button>
+              </div>
+            </div>
+          `).join('');
+        }).join('');
+
+        html += `
+          <div class="py-5 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 items-start">
+            <div class="md:col-span-4 font-bold text-slate-900 text-sm sm:text-[15px] leading-snug md:pt-1.5">
+              ${groupName}
+            </div>
+            <div class="md:col-span-8 space-y-2.5">
+              ${rowsHtml}
+            </div>
+          </div>
+        `;
+      });
+
+      bodyEl.innerHTML = html;
+
+      bodyEl.querySelectorAll('.cat-detail-expired-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('expired-part-name').textContent = btn.dataset.detailReport;
+          openModal('expired-modal');
+        });
+      });
+
+      openModal('category-detail-modal');
+    }
+
+    function renderParts() {
+      const grid = document.getElementById('parts-grid');
+      const emptyState = document.getElementById('empty-state');
+      const countEl = document.getElementById('results-count');
+      const resetBtn = document.getElementById('reset-filters-btn');
+
+      const query = state.search.trim().toLowerCase();
+      const filtered = PARTS_DATA.filter(part => {
+        const matchCat = state.category === 'Todas' || part.category === state.category;
+        const matchOrig = !state.onlyOriginal || part.original;
+        const matchQuery = !query ||
+          part.name.toLowerCase().includes(query) ||
+          (part.brand || '').toLowerCase().includes(query) ||
+          (part.spec || '').toLowerCase().includes(query) ||
+          part.category.toLowerCase().includes(query);
+        return matchCat && matchOrig && matchQuery;
+      });
+
+      countEl.textContent = `Mostrando ${filtered.length} ${filtered.length === 1 ? 'peça' : 'peças'}`;
+      const hasFilters = state.category !== 'Todas' || state.search.trim() !== '' || state.onlyOriginal;
+      resetBtn.classList.toggle('hidden', !hasFilters);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = filtered.map(part => `
+        <article class="bg-white rounded-2xl border border-slate-200/90 hover:border-amber-400/80 shadow-sm hover:shadow-md transition p-5 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-2.5">
+              <span class="px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-semibold">
+                ${part.category}
+              </span>
+              ${part.original ? `
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">
+                  <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                  Original Renault
+                </span>
+              ` : ''}
+            </div>
+            <h3 class="text-base font-bold text-slate-900 leading-snug">${part.name}</h3>
+            ${part.brand ? `<p class="text-xs font-semibold text-amber-700 mt-1">${part.brand}</p>` : ''}
+            ${part.spec ? `<p class="text-xs text-slate-500 mt-1.5 leading-relaxed">${part.spec}</p>` : ''}
+          </div>
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+            <a href="${part.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition shadow-sm">
+              Ver anúncio
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+            </a>
+            <button data-report-name="${part.name.replace(/"/g, '&quot;')}" class="report-expired-btn text-xs font-medium text-slate-500 hover:text-rose-600 px-2 py-1.5 rounded-lg hover:bg-rose-50 transition">
+              Expirou?
+            </button>
+          </div>
+        </article>
+      `).join('');
+
+      grid.querySelectorAll('.report-expired-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('expired-part-name').textContent = btn.dataset.reportName;
+          openModal('expired-modal');
+        });
+      });
+    }
+
+    function renderManuals() {
+      const grid = document.getElementById('manuals-grid');
+      if (!grid) return;
+      grid.innerHTML = MANUALS_DATA.map(m => `
+        <div class="bg-slate-50 hover:bg-white rounded-2xl border border-slate-200 hover:border-amber-400/70 p-5 flex flex-col justify-between gap-4 transition shadow-sm hover:shadow-md">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 text-[11px] font-semibold">${m.tag}</span>
+            </div>
+            <h3 class="font-bold text-slate-900 text-sm sm:text-base">${m.title}</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${m.desc}</p>
+          </div>
+          <div class="pt-3 border-t border-slate-200/80 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-[11px] text-slate-500 font-medium">
+              <span>${m.pages}</span>
+              <span>•</span>
+              <span>${m.size}</span>
+            </div>
+            <button data-manual="${m.title.replace(/"/g, '&quot;')}" class="download-manual-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+              <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              Baixar PDF
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      grid.querySelectorAll('.download-manual-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          showToast(`Download simulado: "${btn.dataset.manual}.pdf"`);
+        });
+      });
+    }
+
+    function selectCategory(catId, scrollToCatalog = false) {
+      state.category = catId;
+      renderCategoryPills();
+      renderParts();
+      if (scrollToCatalog) {
+        document.getElementById('catalogo').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    // =========================================================================
+    // 4. VISUALIZADOR 3D INTERATIVO (THREE.JS + HOTSPOTS)
+    // =========================================================================
+    let scene, camera, renderer, carGroup;
+    let isDragging = false;
+    let prevPointer = { x: 0, y: 0 };
+    let targetRotY = -0.65;
+    let targetRotX = 0.22;
+    let currentRotY = -0.65;
+    let currentRotX = 0.22;
+    const pinElements = [];
+
+    function init3DViewer() {
+      const container = document.getElementById('viewer-container');
+      const hotspotsLayer = document.getElementById('hotspots-layer');
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+
+      scene = new THREE.Scene();
+
+      camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 100);
+      camera.position.set(0, 1.3, 6.2);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.insertBefore(renderer.domElement, hotspotsLayer);
+
+      // Lights
+      scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+      const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.15);
+      dirLight.position.set(5, 8, 6);
+      scene.add(dirLight);
+      const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.5);
+      rimLight.position.set(-5, 3, -4);
+      scene.add(rimLight);
+      const underLight = new THREE.DirectionalLight(0xf59e0b, 0.35);
+      underLight.position.set(0, -2, 4);
+      scene.add(underLight);
+
+      carGroup = new THREE.Group();
+
+      const bodyMat = new THREE.MeshStandardMaterial({ color: 0xc8c6bc, metalness: 0.42, roughness: 0.34 });
+      const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e2229, metalness: 0.15, roughness: 0.8 });
+      const chromeMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, metalness: 0.9, roughness: 0.12 });
+      const interiorMat = new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 0.9 });
+      const tireMat = new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.92 });
+      const rimMat = new THREE.MeshStandardMaterial({ color: 0xe5e7eb, metalness: 0.75, roughness: 0.22 });
+      const brakeDiscMat = new THREE.MeshStandardMaterial({ color: 0x6b7280, metalness: 0.6, roughness: 0.4 });
+      const headlightMat = new THREE.MeshStandardMaterial({ color: 0xfefce8, emissive: 0xfef9c3, emissiveIntensity: 0.55 });
+      const amberMat = new THREE.MeshStandardMaterial({ color: 0xd9a05b, emissive: 0xb45309, emissiveIntensity: 0.35 });
+      const taillightMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, emissive: 0x991b1b, emissiveIntensity: 0.4 });
+
+      const carShape = new THREE.Shape();
+      carShape.moveTo(-2.22, 0.32);
+      carShape.lineTo(-2.3, 0.48);
+      carShape.quadraticCurveTo(-2.32, 0.76, -2.18, 0.94);
+      carShape.lineTo(-1.82, 0.98);
+      carShape.lineTo(-1.32, 1.01);
+      carShape.quadraticCurveTo(-1.02, 1.33, -0.58, 1.39);
+      carShape.quadraticCurveTo(-0.08, 1.43, 0.35, 1.36);
+      carShape.lineTo(1.06, 0.99);
+      carShape.quadraticCurveTo(1.62, 0.95, 2.08, 0.81);
+      carShape.quadraticCurveTo(2.3, 0.72, 2.34, 0.52);
+      carShape.lineTo(2.3, 0.32);
+      carShape.lineTo(1.86, 0.3);
+      carShape.absarc(1.42, 0.34, 0.41, 0.08, Math.PI - 0.08, false);
+      carShape.lineTo(-1.02, 0.3);
+      carShape.absarc(-1.42, 0.34, 0.41, 0.08, Math.PI - 0.08, false);
+      carShape.closePath();
+
+      const bodyGeo = new THREE.ExtrudeGeometry(carShape, {
+        depth: 1.62, bevelEnabled: true, bevelThickness: 0.1, bevelSize: 0.06, bevelSegments: 5
+      });
+      bodyGeo.translate(0, 0, -0.81);
+      carGroup.add(new THREE.Mesh(bodyGeo, bodyMat));
+
+      const underbody = new THREE.Mesh(new THREE.BoxGeometry(4.35, 0.12, 1.56), darkMat);
+      underbody.position.set(0.02, 0.3, 0);
+      carGroup.add(underbody);
+
+      const skirt = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.09, 1.82), darkMat);
+      skirt.position.set(0, 0.31, 0);
+      carGroup.add(skirt);
+
+      [-0.935, 0.935].forEach(z => {
+        const molding = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.11, 0.045), darkMat);
+        molding.position.set(0.02, 0.51, z);
+        carGroup.add(molding);
+      });
+
+      const rearDiffuser = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.14, 1.72), darkMat);
+      rearDiffuser.position.set(-2.14, 0.36, 0);
+      carGroup.add(rearDiffuser);
+
+      const seatGeo = new THREE.BoxGeometry(0.38, 0.38, 0.46);
+      [-0.38, 0.38].forEach(z => {
+        const frontSeat = new THREE.Mesh(seatGeo, interiorMat);
+        frontSeat.position.set(0.12, 0.98, z);
+        frontSeat.rotation.z = 0.22;
+        carGroup.add(frontSeat);
+
+        const rearSeat = new THREE.Mesh(seatGeo, interiorMat);
+        rearSeat.position.set(-0.68, 0.98, z);
+        rearSeat.rotation.z = 0.2;
+        carGroup.add(rearSeat);
+      });
+      const steeringWheel = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.018, 8, 20), interiorMat);
+      steeringWheel.position.set(0.55, 1.03, 0.36);
+      steeringWheel.rotation.y = Math.PI / 2;
+      carGroup.add(steeringWheel);
+
+      const antennaBase = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.045, 0.06), darkMat);
+      antennaBase.position.set(-0.82, 1.41, 0);
+      carGroup.add(antennaBase);
+      const antennaMast = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.01, 0.46, 8), darkMat);
+      antennaMast.position.set(-0.92, 1.61, 0);
+      antennaMast.rotation.z = 0.48;
+      carGroup.add(antennaMast);
+
+      [-0.64, 0.64].forEach(z => {
+        const hl = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.11, 0.36), headlightMat);
+        hl.position.set(2.22, 0.72, z);
+        hl.rotation.y = z > 0 ? -0.26 : 0.26;
+        hl.rotation.z = -0.14;
+        carGroup.add(hl);
+
+        const amberCorner = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.09, 0.12), amberMat);
+        amberCorner.position.set(2.14, 0.72, z * 1.24);
+        amberCorner.rotation.y = z > 0 ? -0.35 : 0.35;
+        carGroup.add(amberCorner);
+
+        const fogRing = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.012, 10, 20), chromeMat);
+        fogRing.rotation.y = Math.PI / 2;
+        fogRing.position.set(2.35, 0.43, z * 0.96);
+        carGroup.add(fogRing);
+
+        const fog = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.05, 16), headlightMat);
+        fog.rotation.z = Math.PI / 2;
+        fog.position.set(2.32, 0.43, z * 0.96);
+        carGroup.add(fog);
+      });
+
+      const plateFrame = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.1, 0.44), darkMat);
+      plateFrame.position.set(2.36, 0.52, 0);
+      carGroup.add(plateFrame);
+      const plateFace = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.082, 0.41), chromeMat);
+      plateFace.position.set(2.365, 0.52, 0);
+      carGroup.add(plateFace);
+
+      [-0.6, 0.6].forEach(z => {
+        const tl = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 0.46), taillightMat);
+        tl.position.set(-2.24, 0.78, z);
+        tl.rotation.y = z > 0 ? 0.14 : -0.14;
+        carGroup.add(tl);
+      });
+
+      const rearChromeStrip = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.028, 0.92), chromeMat);
+      rearChromeStrip.position.set(-2.31, 0.81, 0);
+      carGroup.add(rearChromeStrip);
+
+      const lipSpoiler = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.04, 1.38), bodyMat);
+      lipSpoiler.position.set(-2.14, 0.96, 0);
+      lipSpoiler.rotation.z = 0.2;
+      carGroup.add(lipSpoiler);
+
+      [-0.95, 0.95].forEach(z => {
+        const mirrorCap = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.11, 0.22), bodyMat);
+        mirrorCap.position.set(0.76, 0.99, z);
+        carGroup.add(mirrorCap);
+
+        const mirrorBlinker = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.022, 0.23), headlightMat);
+        mirrorBlinker.position.set(0.77, 0.98, z);
+        carGroup.add(mirrorBlinker);
+
+        [-0.08, -0.82].forEach(x => {
+          const handle = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.035, 0.04), chromeMat);
+          handle.position.set(x, 0.88, z > 0 ? 0.92 : -0.92);
+          carGroup.add(handle);
+        });
+      });
+
+      const wheelPositions = [[1.42, 0.34, 0.86], [1.42, 0.34, -0.86], [-1.42, 0.34, 0.86], [-1.42, 0.34, -0.86]];
+      wheelPositions.forEach(([x, y, z]) => {
+        const wheelGroup = new THREE.Group();
+        const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.23, 32), tireMat);
+        tire.rotation.x = Math.PI / 2;
+        const innerWell = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.2, 24), darkMat);
+        innerWell.rotation.x = Math.PI / 2;
+        const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.22, 24), brakeDiscMat);
+        disc.rotation.x = Math.PI / 2;
+        const outerLip = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.022, 12, 32), rimMat);
+        outerLip.position.z = z > 0 ? 0.11 : -0.11;
+        const centerCap = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.245, 16), rimMat);
+        centerCap.rotation.x = Math.PI / 2;
+
+        wheelGroup.add(tire, innerWell, disc, outerLip, centerCap);
+        for (let i = 0; i < 5; i++) {
+          const angle = (i * Math.PI * 2) / 5;
+          const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.23, 0.03), rimMat);
+          spoke.position.set(Math.cos(angle) * 0.12, Math.sin(angle) * 0.12, z > 0 ? 0.108 : -0.108);
+          spoke.rotation.z = angle + Math.PI / 2;
+          wheelGroup.add(spoke);
+        }
+        wheelGroup.position.set(x, y, z);
+        carGroup.add(wheelGroup);
+      });
+
+      const floorRing = new THREE.Mesh(
+        new THREE.RingGeometry(2.55, 2.68, 64),
+        new THREE.MeshBasicMaterial({ color: 0xf59e0b, side: THREE.DoubleSide, transparent: true, opacity: 0.3 })
+      );
+      floorRing.rotation.x = -Math.PI / 2;
+      floorRing.position.y = 0.01;
+      carGroup.add(floorRing);
+
+      carGroup.add(new THREE.GridHelper(10, 20, 0x334155, 0x1e293b));
+      carGroup.position.y = -0.4;
+      scene.add(carGroup);
+
+      const legendContainer = document.getElementById('hotspot-legend');
+      CATEGORIES.forEach(cat => {
+        const pin = document.createElement('button');
+        pin.className = 'hotspot-pin pointer-events-auto';
+        pin.textContent = cat.pin;
+        pin.title = cat.id;
+        pin.addEventListener('click', (e) => {
+          e.stopPropagation();
+          activateHotspot(cat);
+        });
+        hotspotsLayer.appendChild(pin);
+        pinElements.push({ el: pin, cat });
+
+        const legendBtn = document.createElement('button');
+        legendBtn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 transition';
+        legendBtn.innerHTML = `<span class="w-4 h-4 rounded-full bg-amber-500 text-slate-950 font-extrabold text-[10px] flex items-center justify-center">${cat.pin}</span><span>${cat.short}</span>`;
+        legendBtn.addEventListener('click', () => activateHotspot(cat));
+        legendContainer.appendChild(legendBtn);
+      });
+
+      const onDown = (x, y) => { isDragging = true; prevPointer = { x, y }; };
+      const onMove = (x, y) => {
+        if (!isDragging) return;
+        targetRotY += (x - prevPointer.x) * 0.008;
+        targetRotX = Math.max(-0.15, Math.min(0.65, targetRotX + (y - prevPointer.y) * 0.005));
+        prevPointer = { x, y };
+      };
+      const onUp = () => { isDragging = false; };
+
+      container.addEventListener('mousedown', e => onDown(e.clientX, e.clientY));
+      window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onUp);
+      container.addEventListener('touchstart', e => { if (e.touches.length === 1) onDown(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      window.addEventListener('touchmove', e => { if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      window.addEventListener('touchend', onUp);
+
+      window.addEventListener('resize', () => {
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      });
+
+      document.getElementById('reset-camera-btn').addEventListener('click', () => { targetRotY = -0.65; targetRotX = 0.22; });
+      document.getElementById('tooltip-close').addEventListener('click', () => {
+        document.getElementById('hotspot-tooltip').classList.add('hidden');
+        pinElements.forEach(p => p.el.classList.remove('active'));
+      });
+
+      animate3D();
+    }
+
+    function activateHotspot(cat) {
+      state.activePin = cat.pin;
+      pinElements.forEach(p => p.el.classList.toggle('active', p.cat.pin === cat.pin));
+      const tooltip = document.getElementById('hotspot-tooltip');
+      const count = PARTS_DATA.filter(p => p.category === cat.id).length;
+      document.getElementById('tooltip-num').textContent = cat.pin;
+      document.getElementById('tooltip-title').textContent = cat.id;
+      document.getElementById('tooltip-desc').textContent = cat.desc;
+      document.getElementById('tooltip-count').textContent = `${count} ${count === 1 ? 'peça' : 'peças'} nesta categoria`;
+      document.getElementById('tooltip-filter-btn').onclick = () => {
+        selectCategory(cat.id, false);
+        openCategoryDetailModal(cat.id);
+      };
+      tooltip.classList.remove('hidden');
+    }
+
+    function animate3D() {
+      requestAnimationFrame(animate3D);
+      const ease = isDragging ? 0.25 : 0.08;
+      currentRotY += (targetRotY - currentRotY) * ease;
+      currentRotX += (targetRotX - currentRotX) * ease;
+      carGroup.rotation.y = currentRotY;
+      carGroup.rotation.x = currentRotX;
+      renderer.render(scene, camera);
+
+      const container = document.getElementById('viewer-container');
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+      carGroup.updateMatrixWorld();
+
+      pinElements.forEach(({ el, cat }) => {
+        const vector = new THREE.Vector3(cat.pos3d.x, cat.pos3d.y, cat.pos3d.z);
+        vector.applyMatrix4(carGroup.matrixWorld);
+        vector.project(camera);
+        el.style.left = `${(vector.x * 0.5 + 0.5) * width}px`;
+        el.style.top = `${(-vector.y * 0.5 + 0.5) * height}px`;
+        el.style.opacity = vector.z < 1 ? '1' : '0';
+      });
+    }
+
+    // =========================================================================
+    // 5. MODAIS, TOAST E EVENTOS
+    // =========================================================================
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 3400);
+    }
+
+    window.onload = function () {
+      renderCategoryPills();
+      renderParts();
+      renderManuals();
+      init3DViewer();
+
+      const searchInput = document.getElementById('search-input');
+      const clearBtn = document.getElementById('clear-search-btn');
+      searchInput.addEventListener('input', (e) => {
+        state.search = e.target.value;
+        clearBtn.classList.toggle('hidden', state.search.length === 0);
+        renderParts();
+      });
+      clearBtn.addEventListener('click', () => {
+        state.search = '';
+        searchInput.value = '';
+        clearBtn.classList.add('hidden');
+        renderParts();
+      });
+
+      document.getElementById('header-search-btn').addEventListener('click', () => {
+        document.getElementById('catalogo').scrollIntoView({ behavior: 'smooth' });
+        setTimeout(() => searchInput.focus(), 450);
+      });
+
+      document.getElementById('only-original-toggle').addEventListener('change', (e) => {
+        state.onlyOriginal = e.target.checked;
+        renderParts();
+      });
+
+      document.getElementById('reset-filters-btn').addEventListener('click', () => {
+        state.category = 'Todas';
+        state.search = '';
+        state.onlyOriginal = false;
+        searchInput.value = '';
+        clearBtn.classList.add('hidden');
+        document.getElementById('only-original-toggle').checked = false;
+        renderCategoryPills();
+        renderParts();
+      });
+
+      document.getElementById('open-request-modal').addEventListener('click', () => openModal('request-modal'));
+      document.getElementById('open-request-modal-top').addEventListener('click', () => openModal('request-modal'));
+
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+      });
+
       // Form submissions -> redireciona para o WhatsApp (DDI 55 + DDD 55 + 999585344)
       const WHATSAPP_NUMBER = '5555999585344';
 
