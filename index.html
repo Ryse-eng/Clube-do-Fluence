@@ -1,39 +1,55 @@
 <!DOCTYPE html>
-<html lang="pt-BR" class="dark">
+<html lang="pt-BR" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Clube Fluence · Catálogo de Peças</title>
-  <!-- Tailwind CSS via CDN -->
+  <title>Clube Fluence · Catálogo de peças</title>
+  <!-- Prévia ao compartilhar no WhatsApp / Redes Sociais (Open Graph) -->
+  <meta name="description" content="Catálogo completo de peças, marcas e manuais para Renault Fluence 2.0 16V Flex (M4R) CVT e Manual." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://clube-do-fluence0.vercel.app/" />
+  <meta property="og:title" content="Clube Fluence · Catálogo de peças" />
+  <meta property="og:description" content="Catálogo exclusivo para Renault Fluence 2.0 16V Flex (M4R) CVT/Manual. Peças recomendadas, links confiáveis e manuais." />
+  <meta property="og:image" content="https://clube-do-fluence0.vercel.app/preview.jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <!-- Ícone da aba do navegador (Favicon) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f59e0b'/%3E%3Cpath d='M32 10L16 32l16 22 16-22L32 10z' fill='none' stroke='%230f172a' stroke-width='5' stroke-linejoin='round'/%3E%3Cpath d='M32 22v20' stroke='%230f172a' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="shortcut icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f59e0b'/%3E%3Cpath d='M32 10L16 32l16 22 16-22L32 10z' fill='none' stroke='%230f172a' stroke-width='5' stroke-linejoin='round'/%3E%3Cpath d='M32 22v20' stroke='%230f172a' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Fonte Inter -->
+  <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Three.js for Interactive 3D Car Viewer -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
     tailwind.config = {
-      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
             sans: ['Inter', 'system-ui', 'sans-serif'],
           },
           colors: {
-            brand: {
-              400: '#fbbf24',
-              500: '#f59e0b',
-              600: '#d97706',
-            },
-          },
-        },
-      },
-    };
+            renault: {
+              amber: '#f59e0b',
+              yellow: '#eab308',
+              dark: '#0f172a',
+              slate: '#1e293b',
+            }
+          }
+        }
+      }
+    }
   </script>
   <style>
     body {
       font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
     }
-    /* Barra de rolagem discreta para as categorias no mobile */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -41,996 +57,1110 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+    #viewer-container {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      touch-action: none;
+      cursor: grab;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 40%, #1e293b 0%, #0f172a 75%);
+    }
+    #viewer-container:active {
+      cursor: grabbing;
+    }
+    @media (min-width: 768px) {
+      #viewer-container {
+        height: 440px;
+      }
+    }
+    .hotspot-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      background-color: #f59e0b;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #ffffff;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      transition: transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+      z-index: 10;
+      user-select: none;
+    }
+    .hotspot-pin:hover,
+    .hotspot-pin.active {
+      transform: translate(-50%, -50%) scale(1.22);
+      background-color: #fef08a;
+      box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.35), 0 6px 18px rgba(0, 0, 0, 0.5);
+      z-index: 20;
+    }
+    .hotspot-pin::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 9999px;
+      border: 2px solid rgba(245, 158, 11, 0.65);
+      animation: pulse-ring 2.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+      pointer-events: none;
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.9); opacity: 0.9; }
+      70% { transform: scale(1.45); opacity: 0; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-amber-500/30 selection:text-amber-200">
-  <!-- Cabeçalho fixo -->
-  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
-    <div class="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <!-- Logo e título -->
-        <div class="flex items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 font-extrabold shadow-lg shadow-amber-500/20">
-              CF
-            </div>
-            <div>
-              <h1 class="text-lg font-extrabold tracking-tight text-white sm:text-xl">
-                Clube Fluence
-              </h1>
-              <p class="text-xs text-slate-400">Catálogo curado de peças &amp; acessórios</p>
-            </div>
-          </div>
-          <span id="totalBadge" class="inline-flex items-center rounded-full border border-slate-700 bg-slate-900 px-3 py-1 text-xs font-medium text-amber-400 md:hidden">
-            0 itens
-          </span>
-        </div>
+<body class="bg-slate-50 text-slate-900 antialiased min-h-screen flex flex-col">
 
-        <!-- Campo de busca -->
-        <div class="flex flex-1 items-center gap-3 md:max-w-md md:justify-end">
-          <div class="relative w-full">
-            <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0Z" />
-            </svg>
-            <input
-              id="searchInput"
-              type="text"
-              placeholder="Buscar peça, marca ou código..."
-              class="w-full rounded-xl border border-slate-800 bg-slate-900 py-2.5 pl-10 pr-9 text-sm text-slate-100 placeholder-slate-500 transition focus:border-amber-500/70 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
-            />
-            <button
-              id="clearSearchBtn"
-              type="button"
-              title="Limpar busca"
-              class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
-            >
-              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-          </div>
-          <span id="totalBadgeDesktop" class="hidden shrink-0 items-center rounded-full border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-amber-400 md:inline-flex">
-            0 itens
-          </span>
+  <!-- Header / Navigation -->
+  <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="#" class="flex items-center gap-3 group shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center shadow-sm group-hover:bg-amber-400 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L4.5 12 12 22l7.5-10L12 2z" />
+            <path d="M12 7v10" />
+          </svg>
         </div>
-      </div>
+        <div class="leading-tight">
+          <div class="font-bold text-base sm:text-lg tracking-tight text-white">Clube Fluence</div>
+          <div class="text-[11px] text-amber-400 font-medium hidden sm:block">Catálogo de peças · M4R 2.0 16V</div>
+        </div>
+      </a>
 
-      <!-- Barra de filtros por categoria -->
-      <nav id="categoryPills" class="no-scrollbar mt-4 flex gap-2 overflow-x-auto pb-1" aria-label="Categorias">
-        <!-- Preenchido via JavaScript -->
+      <nav class="hidden md:flex items-center gap-1">
+        <a href="#modelo-3d" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-200 hover:text-white hover:bg-slate-800 transition">Modelo 3D</a>
+        <a href="#catalogo" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-200 hover:text-white hover:bg-slate-800 transition">Catálogo</a>
+        <a href="#manuais" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-200 hover:text-white hover:bg-slate-800 transition">Manuais</a>
       </nav>
+
+      <div class="flex items-center gap-2">
+        <button id="header-search-btn" class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium border border-slate-700 transition">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+          </svg>
+          <span class="hidden sm:inline">Buscar</span>
+        </button>
+        <button id="open-request-modal-top" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-semibold transition shadow-sm">
+          <span>Pedir peça</span>
+        </button>
+      </div>
     </div>
   </header>
 
-  <!-- Conteúdo principal -->
-  <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-    <!-- Cabeçalho da listagem atual -->
-    <div class="mb-6 flex flex-wrap items-end justify-between gap-2">
-      <div>
-        <h2 id="sectionHeading" class="text-xl font-bold text-white sm:text-2xl">Todas as peças</h2>
-        <p id="sectionSubheading" class="text-sm text-slate-400">Cada produto exibido individualmente com sua foto.</p>
-      </div>
-      <div id="resultCount" class="text-xs font-medium text-slate-400"></div>
-    </div>
+  <main class="flex-1">
+    <!-- Hero & Interactive 3D Viewer Section -->
+    <section id="modelo-3d" class="bg-slate-900 text-white border-b border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-6">
+          <div class="max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-semibold mb-3">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              Renault Fluence · Motor M4R 2.0 16V Flex (CVT / Manual)
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+              Clube Fluence <span class="text-amber-400">·</span> Catálogo de peças
+            </h1>
+            <p class="mt-2.5 text-slate-300 text-sm sm:text-base leading-relaxed">
+              Catálogo exclusivo para o Renault Fluence 2.0 16V Flex aspirado, motor M4R, com câmbio CVT ou manual. Clique nos pontos numerados do modelo 3D para filtrar rapidamente cada sistema.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs text-slate-300">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700">
+              <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5"/></svg>
+              Arraste para girar · Toque nos pontos
+            </span>
+            <button id="reset-camera-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium transition">
+              Centralizar 3D
+            </button>
+          </div>
+        </div>
 
-    <!-- Grade de cards -->
-    <div id="partsGrid" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      <!-- Preenchido via JavaScript -->
-    </div>
+        <!-- 3D Viewer Card -->
+        <div class="rounded-2xl overflow-hidden border border-slate-700/80 shadow-2xl bg-slate-950 relative">
+          <div id="viewer-container">
+            <div id="hotspots-layer" class="absolute inset-0 pointer-events-none"></div>
 
-    <!-- Estado vazio quando nenhum item corresponde à busca -->
-    <div id="emptyState" class="hidden flex-col items-center justify-center rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 px-6 py-16 text-center">
-      <div class="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-800 text-slate-400">
-        <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0Z" />
-        </svg>
+            <!-- Floating Tooltip -->
+            <div id="hotspot-tooltip" class="hidden absolute bottom-4 left-4 right-4 sm:right-auto sm:max-w-sm bg-slate-900/95 backdrop-blur-md border border-amber-500/40 rounded-xl p-4 shadow-2xl z-30 transition-all">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span id="tooltip-num" class="w-5 h-5 rounded-full bg-amber-500 text-slate-950 text-xs font-extrabold flex items-center justify-center">1</span>
+                    <h3 id="tooltip-title" class="font-bold text-white text-sm">Suspensão e Direção</h3>
+                  </div>
+                  <p id="tooltip-desc" class="text-xs text-slate-300 mt-1.5 leading-relaxed">Amortecedores, molas, pivôs, bieletas, coxins e caixa de direção.</p>
+                </div>
+                <button id="tooltip-close" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition" aria-label="Fechar dica">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+              </div>
+              <div class="mt-3 flex items-center justify-between gap-3">
+                <span id="tooltip-count" class="text-[11px] font-medium text-amber-300">8 peças nesta categoria</span>
+                <button id="tooltip-filter-btn" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">
+                  Ver peças →
+                </button>
+              </div>
+            </div>
+
+            <!-- Subtle Bottom Right Helper -->
+            <div class="hidden sm:flex items-center gap-2 absolute bottom-4 right-4 px-3 py-1.5 rounded-full bg-slate-900/75 backdrop-blur border border-slate-700/80 text-[11px] text-slate-300 pointer-events-none z-20">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              Visualização interativa · Renault Fluence Sedan
+            </div>
+          </div>
+
+          <!-- Quick Legend Strip -->
+          <div class="bg-slate-900/95 border-t border-slate-800 px-4 py-3 overflow-x-auto no-scrollbar">
+            <div class="flex items-center gap-2 min-w-max" id="hotspot-legend"></div>
+          </div>
+        </div>
       </div>
-      <h3 class="text-base font-semibold text-white">Nenhuma peça encontrada</h3>
-      <p class="mt-1 text-sm text-slate-400">Tente buscar por outro termo ou limpe os filtros.</p>
-      <button
-        id="resetFiltersBtn"
-        type="button"
-        class="mt-4 rounded-xl bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-amber-400"
-      >
-        Ver todas as peças
-      </button>
-    </div>
+    </section>
+
+    <!-- Catalog Section -->
+    <section id="catalogo" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Catálogo de peças</h2>
+          <p class="text-sm text-slate-600 mt-1">Referências testadas e recomendadas pela comunidade para o motor M4R 2.0 16V Flex.</p>
+        </div>
+        <button id="open-request-modal" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition shadow-sm shrink-0">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          Pedir uma peça
+        </button>
+      </div>
+
+      <!-- Search & Filter Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 mb-8 space-y-4">
+        <div class="flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+            </svg>
+            <input
+              id="search-input"
+              type="text"
+              placeholder="Buscar no catálogo... (ex.: amortecedor, CVT, Bosch, vela)"
+              class="w-full pl-11 pr-10 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition"
+            />
+            <button id="clear-search-btn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1" aria-label="Limpar busca">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <label class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700 font-medium cursor-pointer select-none hover:bg-slate-100 transition shrink-0">
+            <input id="only-original-toggle" type="checkbox" class="rounded border-slate-300 text-amber-500 focus:ring-amber-500" />
+            <span>Apenas Original Renault</span>
+          </label>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div id="category-pills" class="flex flex-wrap items-center gap-2 pb-1"></div>
+      </div>
+
+      <!-- Results Count -->
+      <div class="flex items-center justify-between mb-4 text-sm text-slate-600">
+        <span id="results-count">Mostrando 0 produtos</span>
+        <button id="reset-filters-btn" class="hidden text-amber-700 hover:text-amber-800 font-semibold text-xs underline underline-offset-2">
+          Limpar filtros
+        </button>
+      </div>
+
+      <!-- Parts Grid -->
+      <div id="parts-grid" class="space-y-10"></div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="hidden text-center py-16 px-4 bg-white rounded-2xl border border-slate-200">
+        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/></svg>
+        </div>
+        <h3 class="text-base font-bold text-slate-900">Nenhuma peça encontrada</h3>
+        <p class="text-sm text-slate-500 mt-1">Tente outro termo de busca ou limpe os filtros.</p>
+      </div>
+    </section>
+
+    <!-- Manuals & Guides Section -->
+    <section id="manuais" class="bg-white border-t border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Manuais e guias</h2>
+            <p class="text-sm text-slate-600 mt-1">Documentação técnica e tutoriais compartilhados pela comunidade.</p>
+          </div>
+        </div>
+        <div id="manuals-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+    </section>
   </main>
 
-  <!-- Rodapé -->
-  <footer class="mt-12 border-t border-slate-800/80 bg-slate-950 py-6 text-center text-xs text-slate-500">
-    <div class="mx-auto max-w-7xl px-4">
-      Clube Fluence · Catálogo independente de peças para Renault Fluence (2011–2018). Links externos direcionam para os anúncios.
+  <!-- Modal: Report Expired Link -->
+  <div id="expired-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-6">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Link expirado?</h3>
+          <p class="text-sm text-slate-600 mt-0.5">Avise a comunidade sobre o anúncio de <strong id="expired-part-name" class="text-slate-900"></strong>.</p>
+        </div>
+        <button data-close-modal="expired-modal" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="expired-form" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Observação ou novo link (opcional)</label>
+          <textarea id="expired-note" rows="3" placeholder="Ex.: Anúncio pausado, ou cole um novo link confiável..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="expired-modal" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">Enviar no WhatsApp</button>
+        </div>
+      </form>
     </div>
-  </footer>
+  </div>
 
-  <!-- Aviso de link pendente (substitui alert()) -->
-  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 hidden -translate-x-1/2 rounded-xl border border-amber-500/40 bg-slate-900 px-4 py-3 text-sm font-medium text-amber-300 shadow-2xl">
-    Link do anúncio ainda não informado para este item.
+  <!-- Modal: Request a Part -->
+  <div id="request-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-6">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Pedir uma peça</h3>
+          <p class="text-sm text-slate-600 mt-0.5">Não encontrou o que procura? Sugira uma peça para o catálogo.</p>
+        </div>
+        <button data-close-modal="request-modal" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="request-form" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nome da peça *</label>
+          <input type="text" required id="req-part-name" placeholder="Ex.: Sonda lambda pré-catalisador" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Detalhes / Ano do Fluence (opcional)</label>
+          <input type="text" id="req-part-details" placeholder="Ex.: 2013 CVT" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="request-modal" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">Enviar no WhatsApp</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-xl border border-slate-700 flex items-center gap-2 max-w-[90vw]">
+    <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+    <span id="toast-message">Mensagem</span>
   </div>
 
   <script>
-    // Categorias do catálogo
+    // =========================================================================
+    // 1. DADOS DO CATÁLOGO
+    // =========================================================================
     const CATEGORIES = [
-      'Todas',
-      'Óleo e Filtros',
-      'Freios',
-      'Motor e Câmbio',
-      'Elétrica',
-      'Som Automotivo',
-      'Estética Interna',
-      'Carroceria/Estética externa',
+      { id: 'Suspensão e Direção', pin: 1, short: 'Suspensão', desc: 'Amortecedores, bieletas, bandejas, coxins, buchas e direção.', pos3d: { x: 1.45, y: 0.35, z: 0.92 } },
+      { id: 'Freios', pin: 2, short: 'Freios', desc: 'Discos dianteiros e traseiros, pastilhas e fluido DOT4.', pos3d: { x: -1.45, y: 0.35, z: 0.92 } },
+      { id: 'Motor e Câmbio', pin: 3, short: 'Motor/Câmbio', desc: 'Arrefecimento, velas, bobinas, coxins, CVT e compressor.', pos3d: { x: 1.5, y: 0.92, z: 0.0 } },
+      { id: 'Óleo e Filtros', pin: 4, short: 'Óleo/Filtros', desc: 'Óleo do motor, filtros de ar, cabine, combustível e CVT.', pos3d: { x: 1.05, y: 0.85, z: -0.78 } },
+      { id: 'Elétrica', pin: 5, short: 'Elétrica', desc: 'Bateria, alternador, regulador de voltagem e lâmpadas LED.', pos3d: { x: 2.25, y: 0.65, z: 0.62 } },
+      { id: 'Som Automotivo', pin: 6, short: 'Som', desc: 'Kit 2 vias, multimídia, moldura, chicote CANBUS e cabo OBD2.', pos3d: { x: 0.1, y: 0.72, z: 0.92 } },
+      { id: 'Estética Interna', pin: 7, short: 'Interna', desc: 'Limitadores, tapetes, ShiftPower, manopla e peças 3D.', pos3d: { x: -0.25, y: 1.05, z: 0.35 } },
+      { id: 'Carroceria/Estética externa', pin: 8, short: 'Externa', desc: 'Para-choque, grades, emblemas, retrovisor, Angel Eyes e peças 3D.', pos3d: { x: -0.35, y: 1.38, z: 0.0 } },
+      { id: 'Limpeza', pin: 9, short: 'Limpeza', desc: 'Produtos Vonixx para lavagem, revitalização e proteção.', pos3d: { x: -1.85, y: 1.08, z: -0.65 } }
     ];
 
-    // Base completa de produtos separados em cards individuais com as fotos enviadas
+    const MANUALS_DATA = [
+      { title: 'Checklist de compra', desc: 'Tyrone Carrion e Fernando Medeiros · Fluence Clube no Telegram.', pages: '1 página', size: 'PDF', tag: 'PDF' },
+      { title: 'Fluidos e manutenção preventiva', desc: 'Tyrone Carrion e Fernando Medeiros · Fluence Clube no Telegram.', pages: '1 página', size: 'PDF', tag: 'PDF' },
+      { title: 'Lâmpadas do Fluence', desc: 'Tyrone Carrion e Fernando Medeiros · Fluence Clube no Telegram.', pages: '1 página', size: 'PDF', tag: 'PDF' },
+      { title: 'Manual de serviço do conjunto de direção', desc: 'Tyrone Carrion e Fernando Medeiros · Fluence Clube no Telegram.', pages: '23 páginas', size: 'PDF', tag: 'PDF' },
+      { title: 'Troca total do fluido de freio', desc: 'Tyrone Carrion, Fernando Medeiros e Paulo Carvalho · Fluence Clube no Telegram.', pages: '4 páginas', size: 'PDF', tag: 'PDF' },
+      { title: 'Válvula do radiador do CVT', desc: 'Tyrone Carrion e Fernando Medeiros · Fluence Clube no Telegram.', pages: '5 páginas', size: 'PDF', tag: 'PDF' },
+      { title: 'Comparativo de fluidos do CVT', desc: 'Tyrone Carrion e Fernando Medeiros · Fluence Clube no Telegram.', pages: '3 páginas', size: 'PDF', tag: 'PDF' },
+      { title: 'Manual de serviço do Fluence', desc: 'Tyrone Carrion e Fernando Medeiros · Fluence Clube no Telegram.', pages: '1.634 páginas', size: '90 MB', tag: 'PDF' },
+      { title: 'Módulos do Renault Fluence', desc: 'Tyrone Carrion e Fernando Medeiros · Fluence Clube no Telegram.', pages: '1 página', size: 'PDF', tag: 'PDF' },
+      { title: 'Comandos do DDT4ALL em português', desc: 'Tyrone Carrion e Fernando Medeiros · Fluence Clube no Telegram.', pages: '6 páginas', size: 'PDF', tag: 'PDF' },
+      { title: 'Troca do radiador', desc: 'Tyrone Carrion e Fernando Medeiros · Fluence Clube no Telegram.', pages: '9 páginas', size: 'PDF', tag: 'PDF' },
+      { title: 'Catálogo de produtos Yotta Parts', desc: 'Joiro Neto · Fluence Clube no Telegram.', pages: '4 páginas', size: 'PDF', tag: 'PDF' }
+    ];
+
     const PARTS_DATA = [
-      // --- ÓLEO E FILTROS ---
-      {
-        id: 47,
-        name: '5 Óleo Elf 5w40 900 Sxr Sintético',
-        category: 'Óleo e Filtros',
-        brand: 'Elf',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_932028-MLA108490559017_032026-F.webp',
-      },
-      {
-        id: 48,
-        name: 'Kit 5l Óleo Motor Total Quartz 9000 5w40 Sintético',
-        category: 'Óleo e Filtros',
-        brand: 'Total Quartz',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_846841-MLB114335567203_072026-F-kit-5l-oleo-motor-total-quartz-9000-5w40-sintetico.webp',
-      },
-      {
-        id: 49,
-        name: 'Kit 5 Litros Óleo Castrol Magnatec 5w40',
-        category: 'Óleo e Filtros',
-        brand: 'Castrol',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_807688-MLA107980137840_032026-F.webp',
-      },
-      {
-        id: 50,
-        name: 'Óleo De Motor Motul Sintético 8100 X-Cess Gen 2 5w40 (5L)',
-        category: 'Óleo e Filtros',
-        brand: 'Motul',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_881510-MLA99932273543_112025-F.webp',
-      },
-      {
-        id: 51,
-        name: 'Óleo de Motor Motul Sintético 5w40 (1L)',
-        category: 'Óleo e Filtros',
-        brand: 'Motul',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_827949-MLA99901273507_112025-F.webp',
-      },
-      {
-        id: 52,
-        name: 'Filtro De Óleo Renault Fluence 2011 A 2018 152085758r',
-        category: 'Óleo e Filtros',
-        brand: 'Original Renault',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_861420-MLB89928766015_082025-F-filtro-de-oleo-renault-fluence-2011-a-2018-152085758r.webp',
-      },
-      {
-        id: 53,
-        name: 'Filtro De Óleo Renault Fluence W6025 Mann-Filter',
-        category: 'Óleo e Filtros',
-        brand: 'Mann-Filter',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_959785-MLB87646772061_072025-F-filtro-de-oleo-renault-captur-duster-fluence-w6025.webp',
-      },
-      {
-        id: 54,
-        name: 'Filtro Ar Motor Fluence 2.0 16v M4r 165467751r (Opção 1)',
-        category: 'Óleo e Filtros',
-        brand: 'Original Renault',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_820319-MLB75841242223_042024-F-filtro-ar-motor-fluence-20-16v-m4r-165467751r.webp',
-      },
-      {
-        id: 55,
-        name: 'Filtro De Ar Renault Fluence 2011 A 2018 (Opção 2)',
-        category: 'Óleo e Filtros',
-        brand: 'Padrão',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_689089-MLB71577812813_092023-F-filtro-de-ar-renault-fluence-2011-a-2018.webp',
-      },
-      {
-        id: 56,
-        name: 'Filtro De Ar Esportivo Inflow Fluence Automático Hpf6855',
-        category: 'Óleo e Filtros',
-        brand: 'Inflow',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_863464-MLB88986353569_072025-F-filtro-de-ar-esportivo-inflow-fluence-automatico-hpf6855.webp',
-      },
-      {
-        id: 57,
-        name: 'Filtro Cabine Com Carvão Renault Fluence 1.6 11/14 2.0 2011/',
-        category: 'Óleo e Filtros',
-        brand: 'Com Carvão',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_886606-MLB115888597831_082026-F-filtro-cabine-com-carvao-renault-fluence-16-1114-20-2011.webp',
-      },
-      {
-        id: 58,
-        name: 'Filtro Do Ar Condicionado Renault Fluence 2011 A 2018',
-        category: 'Óleo e Filtros',
-        brand: 'Padrão',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_807969-MLB79256779634_092024-F-filtro-do-ar-condicionado-renault-fluence-2011-a-2018.webp',
-      },
-      {
-        id: 59,
-        name: 'Filtro De Combustível Renault Fluence Mann',
-        category: 'Óleo e Filtros',
-        brand: 'Mann-Filter',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_675345-MLB80761658972_112024-F-filtro-de-combustivel-gol-virtus-c3-208-hb20-march-clio-mann.webp',
-      },
+      // ===================== 1. SUSPENSÃO E DIREÇÃO =====================
+      { id: 1, name: 'Amortecedor Dianteiro', category: 'Suspensão e Direção', brand: 'KYB, Allen, Cofap', spec: '3 opções de marca disponíveis', original: false, url: 'https://meli.la/2kFdp6E', offers: [{ brand: 'KYB', url: 'https://meli.la/2kFdp6E', original: false }, { brand: 'Allen', url: 'https://meli.la/1CoeN43', original: false }, { brand: 'Cofap', url: 'https://meli.la/2qQamj9', original: false }] },
+      { id: 2, name: 'Amortecedor Traseiro', category: 'Suspensão e Direção', brand: 'Renault Original, KYB, Cofap, Axios Monroe, Nakata', spec: '5 opções de marca disponíveis', original: true, url: 'https://meli.la/2cZZpju', offers: [{ brand: 'Renault Original', url: 'https://meli.la/2cZZpju', original: true }, { brand: 'KYB', url: 'https://meli.la/2gNuydR', original: false }, { brand: 'Cofap', url: 'https://meli.la/1FH3aWu', original: false }, { brand: 'Axios Monroe', url: 'https://meli.la/173eRFg', original: false }, { brand: 'Nakata', url: 'https://meli.la/26MTq8M', original: false }] },
+      { id: 3, name: 'Bieleta Dianteira', category: 'Suspensão e Direção', brand: 'Renault Original, Cofap', spec: '2 opções de marca disponíveis', original: true, url: 'https://meli.la/33Kgxih', offers: [{ brand: 'Renault Original', url: 'https://meli.la/33Kgxih', original: true }, { brand: 'Cofap', url: 'https://meli.la/1QaKMGu', original: false }] },
+      { id: 4, name: 'Bandeja de Suspensão', category: 'Suspensão e Direção', brand: 'Renault Original', spec: 'Par, lado esquerdo e lado direito', original: true, url: 'https://meli.la/2iYGmUH', offers: [{ brand: 'Renault Original PAR', url: 'https://meli.la/2iYGmUH', original: true }, { brand: 'Renault Original Lado Esquerdo', url: 'https://meli.la/1pQ3MRx', original: true }, { brand: 'Renault Original Lado Direito', url: 'https://meli.la/11DYUCh', original: true }] },
+      { id: 5, name: 'Bucha da Barra Estabilizadora', category: 'Suspensão e Direção', brand: 'Sampel', spec: 'Suspensão dianteira', original: false, url: 'https://meli.la/19y7Dej', offers: [{ brand: 'Sampel', url: 'https://meli.la/19y7Dej', original: false }] },
+      { id: 6, name: 'Kit do Coxim do Amortecedor Dianteiro', category: 'Suspensão e Direção', brand: 'Renault Original', spec: '3 opções de anúncio', original: true, url: 'https://meli.la/1aa3yZ9', offers: [{ brand: 'Renault Original (opção 1)', url: 'https://meli.la/1aa3yZ9', original: true }, { brand: 'Renault Original (opção 2)', url: 'https://meli.la/2Z6BVt6', original: true }, { brand: 'Renault Original (opção 3)', url: 'https://meli.la/2wnwaZC', original: true }] },
+      { id: 7, name: 'Terminal de Direção', category: 'Suspensão e Direção', brand: 'TRW, Viemar, ZM', spec: '3 opções de marca disponíveis', original: false, url: 'https://meli.la/1mjg2fE', offers: [{ brand: 'TRW', url: 'https://meli.la/1mjg2fE', original: false }, { brand: 'Viemar', url: 'https://meli.la/1kXitfM', original: false }, { brand: 'ZM', url: 'https://meli.la/1CRJPmA', original: false }] },
+      { id: 8, name: 'Barra Axial', category: 'Suspensão e Direção', brand: 'Viemar, TRW, ZM', spec: '4 opções disponíveis', original: false, url: 'https://meli.la/32ybgjh', offers: [{ brand: 'Viemar', url: 'https://meli.la/32ybgjh', original: false }, { brand: 'TRW PAR', url: 'https://meli.la/31mi98U', original: false }, { brand: 'TRW UNIDADE', url: 'https://meli.la/1unb2Tj', original: false }, { brand: 'ZM', url: 'https://meli.la/2hrmLXm', original: false }] },
+      { id: 9, name: 'Rolamento da Roda Dianteira', category: 'Suspensão e Direção', brand: 'SNR, SKF', spec: '2 opções de marca disponíveis', original: false, url: 'https://meli.la/29XUQvH', offers: [{ brand: 'SNR', url: 'https://meli.la/29XUQvH', original: false }, { brand: 'SKF', url: 'https://meli.la/2VzL7bF', original: false }] },
+      { id: 10, name: 'Batente do Amortecedor Dianteiro', category: 'Suspensão e Direção', brand: 'Renault Original', spec: 'Peça original Renault', original: true, url: 'https://meli.la/16BDqFZ', offers: [{ brand: 'Renault Original', url: 'https://meli.la/16BDqFZ', original: true }] },
+      { id: 11, name: 'Protetor inferior do eixo traseiro', category: 'Suspensão e Direção', brand: 'Renault Original', spec: 'Peça original Renault', original: true, url: 'https://meli.la/1mPCmf3', offers: [{ brand: 'Renault Original', url: 'https://meli.la/1mPCmf3', original: true }] },
+      { id: 12, name: 'Bucha do eixo traseiro', category: 'Suspensão e Direção', brand: 'Renault Original, Sampel, Mobensani', spec: '3 opções de marca disponíveis', original: true, url: 'https://meli.la/28wpaXN', offers: [{ brand: 'Renault Original', url: 'https://meli.la/28wpaXN', original: true }, { brand: 'Sampel', url: 'https://meli.la/2MtY4j5', original: false }, { brand: 'Mobensani', url: 'https://meli.la/1fgMGcV', original: false }] },
+      { id: 118, name: 'Cubo De Roda Dianteiro Fluence', category: 'Suspensão e Direção', brand: '', spec: 'Dianteiro · Fluence', original: false, url: 'https://meli.la/1mbCSYg', offers: [{ brand: '', url: 'https://meli.la/1mbCSYg', original: false }] },
+      { id: 122, name: 'Par Rolamento Roda Traseiro', category: 'Suspensão e Direção', brand: 'SNR', spec: 'Par · Rolamento da roda traseira', original: false, url: 'https://meli.la/1JAoZZf', offers: [{ brand: 'SNR', url: 'https://meli.la/1JAoZZf', original: false }] },
 
-      // --- FREIOS ---
-      {
-        id: 70,
-        name: 'Par Disco De Freio Traseiro Fluence 2011 A 2018',
-        category: 'Freios',
-        brand: 'Padrão',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_818856-MLB82236731259_022025-F-par-disco-de-freio-traseiro-fluence-2011-2012-2013-ate-2018.webp',
-      },
-      {
-        id: 71,
-        name: 'Disco De Freio Sólido Traseiro Fremax Fluence Bd4023kt',
-        category: 'Freios',
-        brand: 'Fremax',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_876845-MLB117982555409_092026-F-disco-de-freio-solido-traseiro-fremax--fluence--bd4023kt.webp',
-      },
-      {
-        id: 72,
-        name: 'Par Disco De Freio Fluence 2.0 2015 2016 Original Trw Varga',
-        category: 'Freios',
-        brand: 'TRW Varga',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_600736-MLB89725834552_082025-F-par-disco-de-freio-fluence-20-2015-2016-original-trw-varga.webp',
-      },
-      {
-        id: 73,
-        name: 'Disco De Freio Ventilado Dianteiro Fremax Bd4022',
-        category: 'Freios',
-        brand: 'Fremax',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_791600-MLB116202261795_082026-F-disco-de-freio-ventilado-dianteiro--fremax--bd4022.webp',
-      },
-      {
-        id: 74,
-        name: 'Par Disco Freio Dianteiro Bd4022 Fremax',
-        category: 'Freios',
-        brand: 'Fremax',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_958632-MLB118835716229_102026-F-par-disco-freio-bd4022.webp',
-      },
-      {
-        id: 75,
-        name: 'Pastilha Diant E Tras + Disco Dianteiro Renault Fluence 2.0',
-        category: 'Freios',
-        brand: 'Kit Completo',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_803866-MLB40941950177_022020-F-pastilha-diant-e-tras--disco-dianteiro-renault-fluence-20.webp',
-      },
-      {
-        id: 76,
-        name: 'Jogo Pastilha Freio Dianteira+Traseira Fluence 2.0 2011/2018 SYL',
-        category: 'Freios',
-        brand: 'SYL',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_706931-MLB78850028631_082024-F-jogo-pastilha-freio-dianteiratraseira-fluence-20-20112018.webp',
-      },
-      {
-        id: 77,
-        name: 'Fluido Freio DOT4 (Opção 1)',
-        category: 'Freios',
-        brand: 'DOT4',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_806725-MLB121835575189_112026-F-fluido-freio-dot4-chevrolet-cruze-sedan-10-midnight-2223.webp',
-      },
-      {
-        id: 78,
-        name: 'Fluido De Freio DOT 4 1 Litro Original Bosch',
-        category: 'Freios',
-        brand: 'Bosch',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_657686-MLB93180851303_092025-F-fluido-de-freio-dot-4-1-litro-original-bosch.webp',
-      },
-      {
-        id: 79,
-        name: 'Fluído Óleo Freio DOT 4 Ate 500ml Alta Performance',
-        category: 'Freios',
-        brand: 'ATE',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_779485-MLB76863437857_062024-F-fluido-oleo-freio-dot-4-ate-500ml-alta-performance.webp',
-      },
-      {
-        id: 80,
-        name: 'Fluido Freio Motul DOT 4 LV Brake Fluid Classe 6 Sintético',
-        category: 'Freios',
-        brand: 'Motul',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_998874-MLA117542665105_092026-F.webp',
-      },
-      {
-        id: 81,
-        name: 'Fluido De Freio DOT 4 LV Original Tirreno Aprovado Inmetro',
-        category: 'Freios',
-        brand: 'Tirreno',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_885337-MLB73320456800_122023-F-fluido-de-freio-dot-4-lv-original-tirreno-aprovado-inmetro.webp',
-      },
+      // ===================== 2. FREIOS =====================
+      { id: 13, name: 'Disco de freio traseiro com rolamento', category: 'Freios', brand: 'FREMAX', spec: 'Par ou unidade', original: false, url: 'https://meli.la/1fPmUbW', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_818856-MLB82236731259_022025-F-par-disco-de-freio-traseiro-fluence-2011-2012-2013-ate-2018.webp', offers: [{ brand: 'FREMAX PAR', url: 'https://meli.la/1fPmUbW', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_818856-MLB82236731259_022025-F-par-disco-de-freio-traseiro-fluence-2011-2012-2013-ate-2018.webp' }, { brand: 'FREMAX UNIDADE', url: 'https://meli.la/2XRKGZi', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_876845-MLB117982555409_092026-F-disco-de-freio-solido-traseiro-fremax--fluence--bd4023kt.webp' }] },
+      { id: 14, name: 'Pastilha de freio traseira', category: 'Freios', brand: 'Renault Original', spec: 'Peça original Renault', original: true, url: 'https://meli.la/2nUJJ8q', offers: [{ brand: 'Renault Original', url: 'https://meli.la/2nUJJ8q', original: true }] },
+      { id: 15, name: 'Disco de freio dianteiro', category: 'Freios', brand: 'FREMAX, TRW', spec: 'Par ou unidade', original: false, url: 'https://meli.la/2m6sJfi', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_958632-MLB118835716229_102026-F-par-disco-freio-bd4022.webp', offers: [{ brand: 'FREMAX PAR', url: 'https://meli.la/2m6sJfi', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_958632-MLB118835716229_102026-F-par-disco-freio-bd4022.webp' }, { brand: 'FREMAX UNIDADE', url: 'https://meli.la/1Jkjuki', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_791600-MLB116202261795_082026-F-disco-de-freio-ventilado-dianteiro--fremax--bd4022.webp' }, { brand: 'TRW PAR', url: 'https://meli.la/2L6yA9m', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_600736-MLB89725834552_082025-F-par-disco-de-freio-fluence-20-2015-2016-original-trw-varga.webp' }] },
+      { id: 16, name: 'Kit de pastilhas e discos de freio', category: 'Freios', brand: 'TRW', spec: 'Kit completo de freios', original: false, url: 'https://meli.la/2ELSDie', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_803866-MLB40941950177_022020-F-pastilha-diant-e-tras--disco-dianteiro-renault-fluence-20.webp', offers: [{ brand: 'TRW', url: 'https://meli.la/2ELSDie', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_803866-MLB40941950177_022020-F-pastilha-diant-e-tras--disco-dianteiro-renault-fluence-20.webp' }] },
+      { id: 17, name: 'Kit de pastilhas dianteiras e traseiras', category: 'Freios', brand: 'SYL', spec: 'Jogo completo dianteiro e traseiro', original: false, url: 'https://meli.la/2tBzW86', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_706931-MLB78850028631_082024-F-jogo-pastilha-freio-dianteiratraseira-fluence-20-20112018.webp', offers: [{ brand: 'SYL', url: 'https://meli.la/2tBzW86', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_706931-MLB78850028631_082024-F-jogo-pastilha-freio-dianteiratraseira-fluence-20-20112018.webp' }] },
+      { id: 18, name: 'Fluido de freio DOT4', category: 'Freios', brand: 'ACDelco, Bosch, DOT4 ATE, Motul, Tirreno', spec: '5 opções de marca disponíveis', original: false, url: 'https://meli.la/2DDSjcE', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_657686-MLB93180851303_092025-F-fluido-de-freio-dot-4-1-litro-original-bosch.webp', offers: [{ brand: 'ACDelco', url: 'https://meli.la/2DDSjcE', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_806725-MLB121835575189_112026-F-fluido-freio-dot4-chevrolet-cruze-sedan-10-midnight-2223.webp' }, { brand: 'Bosch', url: 'https://meli.la/2GpkL2Y', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_657686-MLB93180851303_092025-F-fluido-de-freio-dot-4-1-litro-original-bosch.webp' }, { brand: 'DOT4 ATE', url: 'https://meli.la/1YemME6', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_779485-MLB76863437857_062024-F-fluido-oleo-freio-dot-4-ate-500ml-alta-performance.webp' }, { brand: 'Motul', url: 'https://meli.la/17Bso9S', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_998874-MLA117542665105_092026-F.webp' }, { brand: 'Tirreno', url: 'https://meli.la/2oqRa58', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_885337-MLB73320456800_122023-F-fluido-de-freio-dot-4-lv-original-tirreno-aprovado-inmetro.webp' }] },
 
-      // --- MOTOR E CÂMBIO ---
-      {
-        id: 143,
-        name: 'Parafuso Do Guia Corrente Distribuição Fluence 2.0',
-        category: 'Motor e Câmbio',
-        brand: 'Original',
-        link: 'https://meli.la/2LgEDSe',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_836987-MLB94109846593_102025-F-parafuso-do-guia-corrente-distribuicao-fluence-e-sentra-20.webp',
-      },
-      {
-        id: 158,
-        name: 'Junta Carcaça Bomba Água A Válvula Termostática Fluence 2.0',
-        category: 'Motor e Câmbio',
-        brand: 'Original',
-        link: 'https://meli.la/1r7ejMx',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_770225-MLB91833051738_092025-F-junta-carcaca-bomba-agua-a-valvula-termostatica-fluence-20.webp',
-      },
-      {
-        id: 161,
-        name: 'Kit Correia De Acessórios Renault Original Fluence 2011 A 2018',
-        category: 'Motor e Câmbio',
-        brand: 'Original Renault',
-        link: 'https://meli.la/2ExDs2T',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_832313-MLB87497414147_072025-F-kit-correia-de-acessorios-renault-fluence-2011-a-2018.webp',
-      },
-      {
-        id: 162,
-        name: 'Mangueira Respiro Óleo Renault Original Fluence 2011 A 2018',
-        category: 'Motor e Câmbio',
-        brand: 'Original Renault',
-        link: 'https://meli.la/2WHcK4p',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_629434-MLB101293785265_122025-F-mangueira-respiro-oleo-renault-fluence-2011-a-2018.webp',
-      },
-      {
-        id: 163,
-        name: 'Mangueira Saída Ar Quente Renault Fluence 2.0 16v 924000016r',
-        category: 'Motor e Câmbio',
-        brand: 'Original Renault',
-        link: 'https://meli.la/1q6HPw8',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_957993-MLB75808814394_042024-F-mangueira-saida-ar-quente-renault-fluence-20-16v-924000016r.webp',
-      },
-      {
-        id: 174,
-        name: '20 Anéis Vedação Bujão Cárter Renault Fluence 2.0',
-        category: 'Motor e Câmbio',
-        brand: 'Original',
-        link: 'https://meli.la/1mHxENp',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_871653-MLB93370612426_092025-F-20-aneis-vedacao-bujao-carter-renault-fluence-megane-20.webp',
-      },
-      {
-        id: 175,
-        name: 'Mangueiras Entrada Saída Ar Quente Renault Fluence 2.0 16v',
-        category: 'Motor e Câmbio',
-        brand: 'Original',
-        link: 'https://meli.la/1xKNjfV',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_906974-MLB83328050024_042025-F-mangueiras-entrada-saida-ar-quente-renault-fluence-20-16v.webp',
-      },
-      {
-        id: 176,
-        name: 'Tampa Do Reservatório Água Do Fluence 2013 2014 2015',
-        category: 'Motor e Câmbio',
-        brand: 'Original',
-        link: 'https://meli.la/1Xi3nDm',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_622632-MLB111247055105_052026-F-tampa-do-reservatorio-agua-do-fluence-2013-2014-2015.webp',
-      },
-      {
-        id: 177,
-        name: 'Mangueira Água Radiador Renault Fluence 2.0 2015 2125501',
-        category: 'Motor e Câmbio',
-        brand: 'Original',
-        link: 'https://meli.la/2JBW65T',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_676801-MLB108860851686_032026-F-mangueira-agua-radiador-renault-fluence-20-2015-2125501.webp',
-      },
+      // ===================== 3. MOTOR E CÂMBIO =====================
+      { id: 19, name: 'Reservatório de Expansão', category: 'Motor e Câmbio', brand: 'Renault Original, Green Parts, Ymax, TNT Auto Parts', spec: 'Sistema de arrefecimento · 4 opções disponíveis', original: true, url: 'https://meli.la/1PjqAsr', offers: [{ brand: 'Renault Original', url: 'https://meli.la/1PjqAsr', original: true }, { brand: 'Green Parts', url: 'https://meli.la/32tDZQq', original: false }, { brand: 'Ymax (c/ tampa · 1.6 2013–2014)', url: 'https://meli.la/2sVHPYc', original: false }, { brand: 'TNT Auto Parts (c/ tampa · 2.0 2011–2018)', url: 'https://meli.la/2ydm58M', original: false }] },
+      { id: 20, name: 'Tampa Do Reservatorio Agua', category: 'Motor e Câmbio', brand: 'Renault Original, Fiat 1.4 BAR A878', spec: '4 opções disponíveis', original: true, url: 'https://meli.la/1ctuDLn', offers: [{ brand: 'Renault Original (opção 1)', url: 'https://meli.la/1ctuDLn', original: true }, { brand: 'Renault Original (opção 2)', url: 'https://meli.la/2obqkdN', original: true }, { brand: 'Renault Original (opção 3)', url: 'https://meli.la/2kYKpkV', original: true }, { brand: 'Fiat 1.4 BAR A878', url: 'https://meli.la/24n27Ar', original: false }] },
+      { id: 21, name: 'Radiador', category: 'Motor e Câmbio', brand: 'Renault Original, Denso', spec: '2 opções de marca disponíveis', original: true, url: 'https://meli.la/2XwNnP3', offers: [{ brand: 'Renault Original', url: 'https://meli.la/2XwNnP3', original: true }, { brand: 'Denso', url: 'https://meli.la/27vNVan', original: false }] },
+      { id: 22, name: 'Mangueira Superior do Radiador', category: 'Motor e Câmbio', brand: 'Renault Original', spec: '2 opções de anúncio', original: true, url: 'https://meli.la/2xJEnKZ', offers: [{ brand: 'Renault Original (opção 1)', url: 'https://meli.la/2xJEnKZ', original: true }, { brand: 'Renault Original (opção 2)', url: 'https://meli.la/2edE1sK', original: true }] },
+      { id: 23, name: 'Mangueira Agua Reservátorio', category: 'Motor e Câmbio', brand: 'Renault Original', spec: 'Peça original Renault', original: true, url: 'https://meli.la/1kucEAi', offers: [{ brand: 'Renault Original', url: 'https://meli.la/1kucEAi', original: true }] },
+      { id: 24, name: 'Par Mangueira Superior Inferior Radiador', category: 'Motor e Câmbio', brand: 'Renault Original', spec: 'Par de mangueiras do radiador', original: true, url: 'https://meli.la/1Aij46n', offers: [{ brand: 'Renault Original', url: 'https://meli.la/1Aij46n', original: true }] },
+      { id: 25, name: 'Mangueira Inferior Radiador', category: 'Motor e Câmbio', brand: 'Renault Original', spec: 'Peça original Renault', original: true, url: 'https://meli.la/14qTMNd', offers: [{ brand: 'Renault Original', url: 'https://meli.la/14qTMNd', original: true }] },
+      { id: 26, name: 'Mangueira Do Filtro De Ar Fluence 2.0 16v M4r 165781165r', category: 'Motor e Câmbio', brand: 'Renault Original, Venda Internacional', spec: 'Código 165781165R · Motor M4R · 2 opções', original: true, url: 'https://meli.la/2iPzKH9', offers: [{ brand: 'Renault Original', url: 'https://meli.la/2iPzKH9', original: true }, { brand: 'Venda Internacional', url: 'https://meli.la/2WjRkoJ', original: false }] },
+      { id: 27, name: 'Velas de Ignição', category: 'Motor e Câmbio', brand: 'NGK, Bosch', spec: '2 opções de marca disponíveis', original: false, url: 'https://meli.la/1EakDL5', offers: [{ brand: 'NGK', url: 'https://meli.la/1EakDL5', original: false }, { brand: 'Bosch', url: 'https://meli.la/1YZuUgn', original: false }] },
+      { id: 28, name: 'Coxim do Motor', category: 'Motor e Câmbio', brand: 'Renault Original, ShockBRAS', spec: 'Lado esquerdo e lado direito', original: true, url: 'https://meli.la/1YojhuE', offers: [{ brand: 'Renault Original Lado Esquerdo', url: 'https://meli.la/1YojhuE', original: true }, { brand: 'ShockBRAS Lado direito', url: 'https://meli.la/1SJhZMe', original: false }] },
+      { id: 29, name: 'Coxim do câmbio', category: 'Motor e Câmbio', brand: 'Renault Original, BRH PARTS', spec: 'Inferior e superior', original: true, url: 'https://meli.la/1TJqLNn', offers: [{ brand: 'Renault Original Inferior', url: 'https://meli.la/1TJqLNn', original: true }, { brand: 'Renault Original Superior', url: 'https://meli.la/1ZeoxZP', original: true }, { brand: 'BRH PARTS Superior', url: 'https://meli.la/1TJqLNn', original: false }] },
+      { id: 30, name: 'Correia do Alternador', category: 'Motor e Câmbio', brand: 'Renault Original, Renotech', spec: '2 opções de marca disponíveis', original: true, url: 'https://meli.la/2WSWg79', offers: [{ brand: 'Renault Original', url: 'https://meli.la/2WSWg79', original: true }, { brand: 'Renotech', url: 'https://meli.la/2bvHA1w', original: false }] },
+      { id: 31, name: 'Tensor Da Correia Do Alternador', category: 'Motor e Câmbio', brand: 'Renault Original', spec: 'Peça original Renault', original: true, url: 'https://meli.la/2GRbu3H', offers: [{ brand: 'Renault Original', url: 'https://meli.la/2GRbu3H', original: true }] },
+      { id: 32, name: 'Bicos Injetores', category: 'Motor e Câmbio', brand: 'Renault Original, Bosch', spec: '3 opções disponíveis', original: true, url: 'https://meli.la/13V34f4', offers: [{ brand: 'Renault Original', url: 'https://meli.la/13V34f4', original: true }, { brand: 'Bosch', url: 'https://meli.la/18iJHcv', original: false }, { brand: 'Renault Original Unidade', url: 'https://meli.la/1Xi3g9b', original: true }] },
+      { id: 33, name: 'Filtro de óleo do trocador de calor do CVT', category: 'Motor e Câmbio', brand: 'Renault Original', spec: 'Manutenção câmbio CVT', original: true, url: 'https://meli.la/33mkGtG', offers: [{ brand: 'Renault Original', url: 'https://meli.la/33mkGtG', original: true }] },
+      { id: 34, name: 'Filtro interno do câmbio CVT', category: 'Motor e Câmbio', brand: 'Renault Original, Mahle', spec: '2 opções de marca disponíveis', original: true, url: 'https://meli.la/18mxWGB', offers: [{ brand: 'Renault Original', url: 'https://meli.la/18mxWGB', original: true }, { brand: 'Mahle', url: 'https://meli.la/1gNBpaQ', original: false }] },
+      { id: 35, name: 'Junta do cárter do câmbio CVT', category: 'Motor e Câmbio', brand: 'Renault Original', spec: 'Vedação do cárter CVT', original: true, url: 'https://meli.la/1AyCEP1', offers: [{ brand: 'Renault Original', url: 'https://meli.la/1AyCEP1', original: true }] },
+      { id: 36, name: 'Retentor do semieixo', category: 'Motor e Câmbio', brand: 'Renault Original', spec: 'Peça original Renault', original: true, url: 'https://meli.la/1gPiiuN', offers: [{ brand: 'Renault Original', url: 'https://meli.la/1gPiiuN', original: true }] },
+      { id: 37, name: 'Caixa ressonadora de ar', category: 'Motor e Câmbio', brand: 'Renault Original', spec: 'Peça original Renault', original: true, url: 'https://meli.la/1NxtxLr', offers: [{ brand: 'Renault Original', url: 'https://meli.la/1NxtxLr', original: true }] },
+      { id: 38, name: 'Bobina de ignição', category: 'Motor e Câmbio', brand: 'Renault Original, Bosch', spec: 'Ignição do motor M4R', original: true, url: 'https://meli.la/2AebFvb', offers: [{ brand: 'Renault Original / Bosch', url: 'https://meli.la/2AebFvb', original: true }] },
+      { id: 39, name: 'Sonda lambda', category: 'Motor e Câmbio', brand: 'Bosch', spec: 'Sensor de oxigênio · 2 opções disponíveis', original: false, url: 'https://meli.la/15YjMUg', offers: [{ brand: 'Bosch', url: 'https://meli.la/15YjMUg', original: false }, { brand: 'Bosch Pré-Catalisador', url: 'https://meli.la/27HYFGR', original: false }] },
+      { id: 40, name: 'Junta da tampa de válvulas', category: 'Motor e Câmbio', brand: 'Sabó', spec: 'Vedação superior do motor', original: false, url: 'https://meli.la/33RQQ6C', offers: [{ brand: 'Sabó', url: 'https://meli.la/33RQQ6C', original: false }] },
+      { id: 41, name: 'Válvula termostática', category: 'Motor e Câmbio', brand: 'MTE, Mahle', spec: 'Opções 95 °C e 82 °C', original: false, url: 'https://meli.la/2yjSgLA', offers: [{ brand: 'MTE 95 Graus', url: 'https://meli.la/2yjSgLA', original: false }, { brand: 'Mahle 82 Graus', url: 'https://meli.la/1wGBvZB', original: false }, { brand: 'MTE 82 Graus', url: 'https://meli.la/2eaFaJD', original: false }] },
+      { id: 42, name: 'Fluido do câmbio CVT', category: 'Motor e Câmbio', brand: 'Lubrax, Mobil', spec: '2 opções de marca disponíveis', original: false, url: 'https://meli.la/2Bk3x8U', offers: [{ brand: 'Lubrax', url: 'https://meli.la/2Bk3x8U', original: false }, { brand: 'Mobil', url: 'https://meli.la/2nPcori', original: false }] },
+      { id: 43, name: 'Bomba d’água', category: 'Motor e Câmbio', brand: 'Takao, Renault Original', spec: '2 opções de marca disponíveis', original: true, url: 'https://meli.la/2mFCaXS', offers: [{ brand: 'Takao', url: 'https://meli.la/2mFCaXS', original: false }, { brand: 'Renault Original', url: 'https://meli.la/2UGZUHb', original: true }] },
+      { id: 44, name: 'Sobrecárter com bomba de óleo', category: 'Motor e Câmbio', brand: 'Renault Original', spec: 'Peça original Renault', original: true, url: 'https://meli.la/24SPj2k', offers: [{ brand: 'Renault Original', url: 'https://meli.la/24SPj2k', original: true }] },
+      { id: 45, name: 'Anel de vedação do bujão do cárter', category: 'Motor e Câmbio', brand: 'Renault Original', spec: 'Vedação para troca de óleo', original: true, url: 'https://meli.la/1aDfWmN', offers: [{ brand: 'Renault Original', url: 'https://meli.la/1aDfWmN', original: true }] },
+      { id: 46, name: 'Reservatório de partida a frio', category: 'Motor e Câmbio', brand: 'Renault Original', spec: 'Peça original Renault', original: true, url: 'https://meli.la/27HDCKz', offers: [{ brand: 'Renault Original', url: 'https://meli.la/27HDCKz', original: true }] },
+      { id: 97, name: 'Kit 4 Unidades Aditivo Radiador Rosa Pronto Para Uso Paraflu', category: 'Motor e Câmbio', brand: 'Paraflu', spec: 'Pronto para uso · Orgânico e anticorrosivo · 4 litros', original: false, url: 'https://meli.la/2x5Rv4v', offers: [{ brand: 'Paraflu', url: 'https://meli.la/2x5Rv4v', original: false }] },
+      { id: 103, name: 'Compressor Renault Fluence 2.0 - 12 Volts Oem: 926009541r', category: 'Motor e Câmbio', brand: 'Royce Connect', spec: '12V · Polia 6PK 120mm · OEM: 926009541R · Ar-condicionado', original: false, url: 'https://meli.la/1yoH5fx', offers: [{ brand: 'Royce Connect', url: 'https://meli.la/1yoH5fx', original: false }] },
+      { id: 114, name: 'Jogo De Junta Motor M4r Fluence 2.0 16v Com Retentores', category: 'Motor e Câmbio', brand: 'Sabó', spec: 'Motor M4R 2.0 16V · Jogo completo com retentores', original: false, url: 'https://meli.la/2pcCxjE', offers: [{ brand: 'Sabó', url: 'https://meli.la/2pcCxjE', original: false }] },
+      { id: 115, name: 'Junta do Cabeçote Fluence 2.0 16v', category: 'Motor e Câmbio', brand: 'Renault Original', spec: 'Fluence 2.0 16V · 2 opções disponíveis', original: true, url: 'https://meli.la/1BUEjzk', offers: [{ brand: 'Renault Original Aço', url: 'https://meli.la/1BUEjzk', original: true }, { brand: 'Padrão (Fluence)', url: 'https://meli.la/2LiXVsb', original: false }] },
+      { id: 126, name: 'Jg Anéis Segmento Pistão Stander 2.0 16v M4r', category: 'Motor e Câmbio', brand: '', spec: 'Medida Standard (STD) · Motor M4R 2.0 16V', original: false, url: 'https://meli.la/2jnZUKq', offers: [{ brand: '', url: 'https://meli.la/2jnZUKq', original: false }] },
+      { id: 131, name: 'Junta Coletor Admissão 2.0 16v', category: 'Motor e Câmbio', brand: '', spec: 'Coletor de admissão · Motor 2.0 16V', original: false, url: 'https://meli.la/1FTJADg', offers: [{ brand: '', url: 'https://meli.la/1FTJADg', original: false }] },
+      { id: 133, name: 'Kit Correia E Tensor 2.0 117206170r', category: 'Motor e Câmbio', brand: 'Renault Original', spec: 'Código 117206170R · Fluence 2.0', original: true, url: 'https://meli.la/12gSJrf', offers: [{ brand: 'Renault Original', url: 'https://meli.la/12gSJrf', original: true }] },
+      { id: 135, name: 'Coifa Câmbio Trizeta Ou Tulipa Renault Fluence', category: 'Motor e Câmbio', brand: '', spec: 'Câmbio · Trizeta ou tulipa', original: false, url: 'https://meli.la/1YNicFj', offers: [{ brand: '', url: 'https://meli.la/1YNicFj', original: false }] },
+      { id: 143, name: 'Parafuso Do Guia Corrente Distribuição Fluence 2.0', category: 'Motor e Câmbio', brand: '', spec: 'Guia da corrente de distribuição · Motor 2.0', original: false, url: 'https://meli.la/2LgEDSe', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_836987-MLB94109846593_102025-F-parafuso-do-guia-corrente-distribuicao-fluence-e-sentra-20.webp', offers: [{ brand: '', url: 'https://meli.la/2LgEDSe', original: false }] },
+      { id: 158, name: 'Junta Carcaça Bomba Água A Válvula Termostática Fluence 2.0', category: 'Motor e Câmbio', brand: '', spec: 'Vedação carcaça da bomba d’água · Motor 2.0', original: false, url: 'https://meli.la/1r7ejMx', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_770225-MLB91833051738_092025-F-junta-carcaca-bomba-agua-a-valvula-termostatica-fluence-20.webp', offers: [{ brand: '', url: 'https://meli.la/1r7ejMx', original: false }] },
+      { id: 161, name: 'Kit Correia De Acessórios Renault Fluence 2011 A 2018', category: 'Motor e Câmbio', brand: 'Renault Original', spec: '2011 a 2018 · Peça original Renault', original: true, url: 'https://meli.la/2ExDs2T', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_832313-MLB87497414147_072025-F-kit-correia-de-acessorios-renault-fluence-2011-a-2018.webp', offers: [{ brand: 'Renault Original', url: 'https://meli.la/2ExDs2T', original: true, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_832313-MLB87497414147_072025-F-kit-correia-de-acessorios-renault-fluence-2011-a-2018.webp' }] },
+      { id: 162, name: 'Mangueira Respiro Óleo Renault Fluence 2011 A 2018', category: 'Motor e Câmbio', brand: 'Renault Original', spec: '2011 a 2018 · Peça original Renault', original: true, url: 'https://meli.la/2WHcK4p', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_629434-MLB101293785265_122025-F-mangueira-respiro-oleo-renault-fluence-2011-a-2018.webp', offers: [{ brand: 'Renault Original', url: 'https://meli.la/2WHcK4p', original: true, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_629434-MLB101293785265_122025-F-mangueira-respiro-oleo-renault-fluence-2011-a-2018.webp' }] },
+      { id: 163, name: 'Mangueira Saída Ar Quente Renault Fluence 2.0 16v 924000016r', category: 'Motor e Câmbio', brand: 'Renault Original', spec: 'Código 924000016R · Motor 2.0 16V', original: true, url: 'https://meli.la/1q6HPw8', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_957993-MLB75808814394_042024-F-mangueira-saida-ar-quente-renault-fluence-20-16v-924000016r.webp', offers: [{ brand: 'Renault Original', url: 'https://meli.la/1q6HPw8', original: true, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_957993-MLB75808814394_042024-F-mangueira-saida-ar-quente-renault-fluence-20-16v-924000016r.webp' }] },
 
-      // --- ELÉTRICA ---
-      {
-        id: 164,
-        name: 'Sensor Temperatura Ar Renault Fluence',
-        category: 'Elétrica',
-        brand: 'Original Renault',
-        link: 'https://meli.la/31zev1D',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_694615-MLB72861109994_112023-F-sensor-temperatura-ar-logan-sandero-fluence-duster-oroch.webp',
-      },
+      // ===================== 4. ÓLEO E FILTROS =====================
+      { id: 47, name: '5 Óleo Elf 5w40 900 Sxr Sintético', category: 'Óleo e Filtros', brand: 'Elf', spec: '5L · Óleo sintético 5W-40 para motor', original: false, url: 'https://meli.la/2BQnyiB', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_932028-MLA108490559017_032026-F.webp', offers: [{ brand: 'Elf', url: 'https://meli.la/2BQnyiB', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_932028-MLA108490559017_032026-F.webp' }] },
+      { id: 145, name: 'Óleo De Motor Motul Sintético 8100 X-Cess Gen 2 5w-40 (5L)', category: 'Óleo e Filtros', brand: 'Motul', spec: '5 unidades x 1L / 5L · Sintético 5W-40', original: false, url: 'https://meli.la/1oD5cVu', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_881510-MLA99932273543_112025-F.webp', offers: [{ brand: 'Motul', url: 'https://meli.la/1oD5cVu', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_881510-MLA99932273543_112025-F.webp' }] },
+      { id: 146, name: 'Kit 5 Litros Óleo Castrol Magnatec 5w40', category: 'Óleo e Filtros', brand: 'Castrol', spec: '5L · Óleo sintético 5W-40', original: false, url: 'https://meli.la/2VCs6sa', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_807688-MLA107980137840_032026-F.webp', offers: [{ brand: 'Castrol', url: 'https://meli.la/2VCs6sa', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_807688-MLA107980137840_032026-F.webp' }] },
+      { id: 147, name: 'Kit 5l Óleo Motor Total Quartz 9000 5w40 Sintético', category: 'Óleo e Filtros', brand: 'Quartz', spec: '5L · Óleo sintético 5W-40', original: false, url: 'https://meli.la/2hiWjHP', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_846841-MLB114335567203_072026-F-kit-5l-oleo-motor-total-quartz-9000-5w40-sintetico.webp', offers: [{ brand: 'Quartz', url: 'https://meli.la/2hiWjHP', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_846841-MLB114335567203_072026-F-kit-5l-oleo-motor-total-quartz-9000-5w40-sintetico.webp' }] },
+      { id: 148, name: 'Óleo de Motor Motul Sintético 5W-40 (1 Unidade)', category: 'Óleo e Filtros', brand: 'Motul', spec: '1L · Alternativa 2 · Sintético 5W-40', original: false, url: 'https://meli.la/2Wdp7Ee', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_827949-MLA99901273507_112025-F.webp', offers: [{ brand: 'Motul', url: 'https://meli.la/2Wdp7Ee', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_827949-MLA99901273507_112025-F.webp' }] },
+      { id: 48, name: 'Filtro De Óleo Renault Fluence 2011 A 2018 152085758r', category: 'Óleo e Filtros', brand: 'Renault Original', spec: 'Código 152085758R · 2011 a 2018', original: true, url: 'https://meli.la/2EYCS3V', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_861420-MLB89928766015_082025-F-filtro-de-oleo-renault-fluence-2011-a-2018-152085758r.webp', offers: [{ brand: 'Renault Original', url: 'https://meli.la/2EYCS3V', original: true, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_861420-MLB89928766015_082025-F-filtro-de-oleo-renault-fluence-2011-a-2018-152085758r.webp' }] },
+      { id: 149, name: 'Filtro De Óleo Renault Fluence W6025 Mannfilter', category: 'Óleo e Filtros', brand: 'Mannfilter', spec: 'Código W6025 · Filtro de óleo', original: false, url: 'https://meli.la/1y57LPK', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_959785-MLB87646772061_072025-F-filtro-de-oleo-renault-captur-duster-fluence-w6025.webp', offers: [{ brand: 'Mannfilter', url: 'https://meli.la/1y57LPK', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_959785-MLB87646772061_072025-F-filtro-de-oleo-renault-captur-duster-fluence-w6025.webp' }] },
+      { id: 49, name: 'Filtro Ar Motor Fluence 2.0 16v M4r 165467751r', category: 'Óleo e Filtros', brand: 'Renault Original', spec: 'Código 165467751R · Opção 1', original: true, url: 'https://meli.la/1qD6kTJ', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_820319-MLB75841242223_042024-F-filtro-ar-motor-fluence-20-16v-m4r-165467751r.webp', offers: [{ brand: 'Renault Original', url: 'https://meli.la/1qD6kTJ', original: true, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_820319-MLB75841242223_042024-F-filtro-ar-motor-fluence-20-16v-m4r-165467751r.webp' }] },
+      { id: 150, name: 'Filtro De Ar Renault Fluence 2011 A 2018', category: 'Óleo e Filtros', brand: 'Renault Original', spec: '2011 a 2018 · Opção 2', original: true, url: 'https://meli.la/1YzfgeB', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_689089-MLB71577812813_092023-F-filtro-de-ar-renault-fluence-2011-a-2018.webp', offers: [{ brand: 'Renault Original', url: 'https://meli.la/1YzfgeB', original: true, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_689089-MLB71577812813_092023-F-filtro-de-ar-renault-fluence-2011-a-2018.webp' }] },
+      { id: 151, name: 'Filtro De Ar Esportivo Inflow Fluence Automático Hpf6855', category: 'Óleo e Filtros', brand: 'Inflow', spec: 'Código HPF6855 · Automático', original: false, url: 'https://meli.la/15gHq5B', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_863464-MLB88986353569_072025-F-filtro-de-ar-esportivo-inflow-fluence-automatico-hpf6855.webp', offers: [{ brand: 'Inflow', url: 'https://meli.la/15gHq5B', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_863464-MLB88986353569_072025-F-filtro-de-ar-esportivo-inflow-fluence-automatico-hpf6855.webp' }] },
+      { id: 50, name: 'Filtro Do Ar Condicionado Renault Fluence 2011 A 2018', category: 'Óleo e Filtros', brand: 'Renault Original', spec: 'Filtro de cabine · 2011 a 2018', original: true, url: 'https://meli.la/11wwydn', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_807969-MLB79256779634_092024-F-filtro-do-ar-condicionado-renault-fluence-2011-a-2018.webp', offers: [{ brand: 'Renault Original', url: 'https://meli.la/11wwydn', original: true, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_807969-MLB79256779634_092024-F-filtro-do-ar-condicionado-renault-fluence-2011-a-2018.webp' }] },
+      { id: 152, name: 'Filtro Cabine Com Carvão Renault Fluence 1.6 11/14 2.0 2011/', category: 'Óleo e Filtros', brand: 'Wega', spec: 'Com carvão ativado · 1.6 e 2.0', original: false, url: 'https://meli.la/2c35qB2', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_886606-MLB115888597831_082026-F-filtro-cabine-com-carvao-renault-fluence-16-1114-20-2011.webp', offers: [{ brand: 'Wega', url: 'https://meli.la/2c35qB2', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_886606-MLB115888597831_082026-F-filtro-cabine-com-carvao-renault-fluence-16-1114-20-2011.webp' }] },
+      { id: 51, name: 'Filtro De Combustível Renault Fluence Mann', category: 'Óleo e Filtros', brand: 'Mannfilter', spec: 'Linha de combustível · Fluence', original: false, url: 'https://meli.la/1KYEtmf', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_675345-MLB80761658972_112024-F-filtro-de-combustivel-gol-virtus-c3-208-hb20-march-clio-mann.webp', offers: [{ brand: 'Mannfilter', url: 'https://meli.la/1KYEtmf', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_675345-MLB80761658972_112024-F-filtro-de-combustivel-gol-virtus-c3-208-hb20-march-clio-mann.webp' }] },
 
-      // --- SOM AUTOMOTIVO ---
-      {
-        id: 144,
-        name: 'Moldura Multimídia 2din 9 Polegadas Renault Fluence Preto',
-        category: 'Som Automotivo',
-        brand: 'Aks Multimídia',
-        link: 'https://meli.la/19kHq89',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_995931-MLB110077804715_042026-F-moldura-multimidia-2din-9-polegadas-renault-fluence-preto.webp',
-      },
-      {
-        id: 145,
-        name: 'Multimídia Octacore 4+64gb Renault Fluence (9 Pol)',
-        category: 'Som Automotivo',
-        brand: 'Soaudio',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_908529-MLB108935228655_032026-F-multimidia-renault-fluence-octacore-464gb-carplay-gps-9p.webp',
-      },
-      {
-        id: 146,
-        name: 'Moldura Multimídia 2din 9 Polegadas Renault Fluence',
-        category: 'Som Automotivo',
-        brand: 'Soaudio',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_858868-MLB114216115171_072026-F-moldura-multimidia-2din-9-polegadas-renault-fluence.webp',
-      },
-      {
-        id: 147,
-        name: 'Chicote Canbus Renault Fluence Todos Os Anos',
-        category: 'Som Automotivo',
-        brand: 'Soaudio',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_853947-MLB121924107725_112026-F-chicote-canbus-renault-fluence-todos-os-anos.webp',
-      },
-      {
-        id: 148,
-        name: 'Chicote Canbus Renault Fluence',
-        category: 'Som Automotivo',
-        brand: 'Aks Multimídia',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_623265-MLB90939969559_082025-F-chicote-canbus-fluence.webp',
-      },
-      {
-        id: 149,
-        name: 'Cabo OBD2 Extensor Grande 1.5 Metros 16 Pinos Automotivo',
-        category: 'Som Automotivo',
-        brand: 'OBD2',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_809098-MLB94344734719_102025-F.webp',
-      },
-      {
-        id: 150,
-        name: 'Kit 2 Vias 6 Polegadas Rs 6.5 2w Relm Audio Symphony 200wrms',
-        category: 'Som Automotivo',
-        brand: 'Relm Audio',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_931940-MLA99340257992_112025-F.webp',
-      },
-      {
-        id: 151,
-        name: 'Kit Alto Falante 2 Vias 180w 6,5 Pol Op90a Phantom Ophera',
-        category: 'Som Automotivo',
-        brand: 'Ophera',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_728263-MLA105759036815_012026-F.webp',
-      },
-      {
-        id: 155,
-        name: 'Scanner Automotivo OBD2 Placa Dupla Vs1.5 Elm327 Pic18f25k80',
-        category: 'Som Automotivo',
-        brand: 'ELM327',
-        link: 'https://meli.la/1gNoL8V',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_998781-MLB115481700431_082026-F-scanner-automotivo-obd2-placa-dupla-vs15-elm327-pic18f25k80.webp',
-      },
+      // ===================== 5. ELÉTRICA =====================
+      { id: 52, name: 'Bateria', category: 'Elétrica', brand: 'Heliar, ACDelco, Pioneiro', spec: '3 opções de marca disponíveis', original: false, url: 'https://meli.la/1DaJGvy', offers: [{ brand: 'Heliar', url: 'https://meli.la/1DaJGvy', original: false }, { brand: 'ACDelco', url: 'https://meli.la/2ERe9oo', original: false }, { brand: 'Pioneiro', url: 'https://meli.la/152VGn8', original: false }] },
+      { id: 53, name: 'Alternador', category: 'Elétrica', brand: 'Renault Original', spec: 'Peça original Renault', original: true, url: 'https://meli.la/1HPxjFf', offers: [{ brand: 'Renault Original', url: 'https://meli.la/1HPxjFf', original: true }] },
+      { id: 54, name: 'Regulador de voltagem do alternador', category: 'Elétrica', brand: 'Valeo', spec: 'Sistema de carga', original: false, url: 'https://meli.la/2uHPYCo', offers: [{ brand: 'Valeo', url: 'https://meli.la/2uHPYCo', original: false }] },
+      { id: 55, name: 'Escovas do regulador de voltagem', category: 'Elétrica', brand: 'Valeo', spec: 'Reparo do alternador', original: false, url: 'https://meli.la/2rbYpLs', offers: [{ brand: 'Valeo', url: 'https://meli.la/2rbYpLs', original: false }] },
+      { id: 56, name: 'Lampadas Led', category: 'Elétrica', brand: 'DawnKnight, Asx, Higoogoo', spec: '6 opções disponíveis', original: false, url: 'https://meli.la/2iUFr1F', offers: [{ brand: 'DawnKnight K5c 600k', url: 'https://meli.la/2iUFr1F', original: false }, { brand: 'DawnKnight K5c Plus 600k', url: 'https://meli.la/16EwfAu', original: false }, { brand: 'DawnKnigh P7 Plus 600k', url: 'https://meli.la/2WCs25K', original: false }, { brand: 'Asx', url: 'https://meli.la/1RtZBmN', original: false }, { brand: 'Higoogoo G80', url: 'https://meli.la/13HVtun', original: false }, { brand: 'Higoogoo G45', url: 'https://meli.la/2Us5Sbc', original: false }] },
+      { id: 117, name: 'Motor De Partida Fluence', category: 'Elétrica', brand: 'PIPPAN', spec: 'Compatível Renault Fluence', original: false, url: 'https://meli.la/2kQ4wXQ', offers: [{ brand: 'PIPPAN', url: 'https://meli.la/2kQ4wXQ', original: false }] },
+      { id: 119, name: 'Sensor Temperatura Ar Fluence', category: 'Elétrica', brand: 'Renault Original', spec: 'Peça original Renault', original: true, url: 'https://meli.la/2dUyXvd', offers: [{ brand: 'Renault Original', url: 'https://meli.la/2dUyXvd', original: true }] },
+      { id: 120, name: 'Sensor Temperatura Interna Evaporador 277233194r', category: 'Elétrica', brand: 'Renault Original', spec: 'Código OEM: 277233194R', original: true, url: 'https://meli.la/2SvcPZe', offers: [{ brand: 'Renault Original', url: 'https://meli.la/2SvcPZe', original: true }] },
+      { id: 125, name: 'Kit Lâmpadas Led Premium Pingo Teto Placa Ré', category: 'Elétrica', brand: '', spec: 'Iluminação interna, placa e ré', original: false, url: 'https://meli.la/2TZtkjE', offers: [{ brand: '', url: 'https://meli.la/2TZtkjE', original: false }] },
+      { id: 127, name: 'Sensor Nível Combustível 2.0 2012', category: 'Elétrica', brand: 'DS', spec: 'Fluence 2.0 · 2012', original: false, url: 'https://meli.la/2xfgUZa', offers: [{ brand: 'DS', url: 'https://meli.la/2xfgUZa', original: false }] },
+      { id: 164, name: 'Sensor Temperatura Ar Renault Fluence', category: 'Elétrica', brand: '', spec: 'Sensor de temperatura do ar · Fluence', original: false, url: 'https://meli.la/31zev1D', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_694615-MLB72861109994_112023-F-sensor-temperatura-ar-logan-sandero-fluence-duster-oroch.webp', offers: [{ brand: '', url: 'https://meli.la/31zev1D', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_694615-MLB72861109994_112023-F-sensor-temperatura-ar-logan-sandero-fluence-duster-oroch.webp' }] },
 
-      // --- ESTÉTICA INTERNA ---
-      {
-        id: 123,
-        name: 'Acessórios Fluence Lixeira 14',
-        category: 'Estética Interna',
-        brand: 'Acessório',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_668465-MLB73255474453_122023-F-acessorios-renault-duster-kwid-fluence-lixeira-14.webp',
-      },
-      {
-        id: 142,
-        name: 'Borracha Capa Pedal Renault Fluence Freio Automat. Embreagem',
-        category: 'Estética Interna',
-        brand: 'Padrão',
-        link: 'https://meli.la/1WHhrFu',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_866687-MLB71303616465_082023-F-borracha-capa-pedal-renault-fluence-freio-automat-embreagem.webp',
-      },
-      {
-        id: 165,
-        name: 'Moldura Indicador Câmbio Auto Fluence 2011 2018',
-        category: 'Estética Interna',
-        brand: 'Padrão',
-        link: 'https://meli.la/19R48UD',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_982674-MLB121903820011_112026-F-moldura-indicador-cambio-auto-fluence-2011-2018.webp',
-      },
-      {
-        id: 166,
-        name: 'Kit Batente Porta Renault Fluence 2011 A 2015',
-        category: 'Estética Interna',
-        brand: 'Padrão',
-        link: 'https://meli.la/14xebR8',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_611619-MLB111994644541_052026-F-kit-batente-porta-renault-fluence-2011-a-2015.webp',
-      },
-      {
-        id: 167,
-        name: 'Interruptor Vidro 254118044r Renault Fluence',
-        category: 'Estética Interna',
-        brand: 'Original Renault',
-        link: 'https://meli.la/2UjcVrq',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_859008-MLB119049011430_112026-F-interruptor-vidro-254118044r-renault-clio-duster-fluence.webp',
-      },
-      {
-        id: 168,
-        name: 'Botão Start Stop Renault Fluence',
-        category: 'Estética Interna',
-        brand: 'Original',
-        link: 'https://meli.la/28r7knw',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_983783-MLB110474918287_042026-F-botao-start-stop-renault-fluence-megane.webp',
-      },
-      {
-        id: 201,
-        name: 'Limitador Porta Dianteira Renault Fluence 2011 A 2018',
-        category: 'Estética Interna',
-        brand: 'Padrão',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_729815-MLB87431644244_072025-F-limitador-porta-dianteira-renault-fluence-2011-a-2018.webp',
-      },
-      {
-        id: 202,
-        name: 'Limitador Da Porta Traseira Renault Fluence',
-        category: 'Estética Interna',
-        brand: 'Padrão',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_671669-MLB93579604043_092025-F-limitador-da-porta-traseira-renault-fluence.webp',
-      },
-      {
-        id: 203,
-        name: 'Shiftpower Chip Módulo Pedal Acelerador',
-        category: 'Estética Interna',
-        brand: 'Shiftpower',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_882432-MLB117606225678_102026-F-shiftpower-chip-modulo-que-tira-atraso-do-pedal-acelerador.webp',
-      },
-      {
-        id: 204,
-        name: 'Tapete Fluence Traseiro 1 Pç Inteiriça Vinil Kapazi 2010 18',
-        category: 'Estética Interna',
-        brand: 'Kapazi',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_678696-MLB117876291525_092026-F-tapete-fluence-traseiro-1-pc-inteirica-vinil-kapazi-2010-18.webp',
-      },
-      {
-        id: 205,
-        name: 'Tapete Fluence Capacho Kapazi Premium Sob Medida 2010 A 2018',
-        category: 'Estética Interna',
-        brand: 'Kapazi',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_680667-MLB117873293669_092026-F-tapete-fluence-capacho-kapazi-premium-sob-medida-2010-a-2018.webp',
-      },
-      {
-        id: 206,
-        name: 'Defletor De Ar Do Radiador Renault Fluence',
-        category: 'Estética Interna',
-        brand: 'Padrão',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_903520-MLB85677245624_062025-F-defletor-de-ar-do-radiador-renault-fluence.webp',
-      },
-      {
-        id: 207,
-        name: 'Manopla Alavanca De Marchas Fluence 2011 À 2019 8200806099 (EVAE)',
-        category: 'Estética Interna',
-        brand: 'EVAE',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_779711-MLB113869597084_072026-F-manopla-alavanca-de-marchas-fluence-2011-a-2019-8200806099.webp',
-      },
-      {
-        id: 208,
-        name: 'Manopla Alavanca De Marchas Fluence 2011 À 2019 8200806099',
-        category: 'Estética Interna',
-        brand: 'Original',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_890730-MLB92512961719_092025-F-manopla-alavanca-de-marchas-fluence-2011-a-2019-8200806099.webp',
-      },
-      {
-        id: 209,
-        name: 'Puxador Impressão 3D Persiana Renault Fluence',
-        category: 'Estética Interna',
-        brand: '3D',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_859793-MLB115265910748_082026-F-puxador-impressao-3d-persiana-renault-fluence.webp',
-      },
-      {
-        id: 210,
-        name: 'Porta Objetos Impressão 3D - Painel Do Renault Fluence',
-        category: 'Estética Interna',
-        brand: '3D',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_709551-MLB115188804782_082026-F-porta-objetos-impressao-3d--painel-do-renault-fluence.webp',
-      },
-      {
-        id: 211,
-        name: 'Impressão 3D ABS Tampa Esguicho Farol Renault Fluence 11/14',
-        category: 'Estética Interna',
-        brand: '3D',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_626178-MLB116587329097_082026-F-impressao-3d-abs-tampa-esguicho-farol-renault-fluence-1114.webp',
-      },
-      {
-        id: 212,
-        name: 'Tampa Apoio De Braço Console Central Fluence Impressão 3D ABS',
-        category: 'Estética Interna',
-        brand: '3D',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_725078-MLB119447157401_102026-F-tampa-apoio-de-braco-console-central-fluence-impressao3d-abs.webp',
-      },
-      {
-        id: 213,
-        name: 'Suporte Celular Console Central Renault Fluence Com Gaveta',
-        category: 'Estética Interna',
-        brand: '3D',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_711576-MLB119056968836_112026-F-suporte-celular-console-central-renault-fluence-com-gaveta.webp',
-      },
-      {
-        id: 214,
-        name: 'Moldura De Coifa De Câmbio Manual - Renault Fluence',
-        category: 'Estética Interna',
-        brand: 'Padrão',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_670962-MLB115295241996_082026-F-moldura-de-coifa-de-cambio-manual--renault-fluence.webp',
-      },
-      {
-        id: 215,
-        name: 'Comando Vidros Lado Motorista Renault Fluence 2008 À 2016',
-        category: 'Estética Interna',
-        brand: 'Padrão',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_912212-MLB110695513180_052026-F-comando-vidros-lado-motorista-renault-fluence-2008-a-2016-nf.webp',
-      },
-      {
-        id: 216,
-        name: 'Botão Regulagem Farol Renault Fluence 251900007r',
-        category: 'Estética Interna',
-        brand: 'Original',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_818456-MLB120965553400_112026-F-botao-regulagem-farol-renault-fluence-clio-251900007r.webp',
-      },
-      {
-        id: 217,
-        name: 'Moldura Esquerda Painel 689216423r Renault Fluence 2011/2017',
-        category: 'Estética Interna',
-        brand: 'Original Renault',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_670749-MLB107454180451_022026-F-moldura-esquerda-painel-689216423r-renault-fluence-20112017.webp',
-      },
-      {
-        id: 218,
-        name: 'Moldura Direita Painel 689200393r Renault Fluence 2011/2017',
-        category: 'Estética Interna',
-        brand: 'Original Renault',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_894371-MLB107454146355_022026-F-moldura-direita-painel-689200393r-renault-fluence-20112017.webp',
-      },
-      {
-        id: 219,
-        name: 'Acabamento Inferior Painel Renault Fluence 2011-2018 Esq',
-        category: 'Estética Interna',
-        brand: 'Original',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_748874-MLB120925588102_112026-F-acabamento-inferior-painel-renault-fluence-20112018-esq.webp',
-      },
-      {
-        id: 220,
-        name: 'Moldura Inferior Painel Renault Fluence 2011 A 2016 Original',
-        category: 'Estética Interna',
-        brand: 'Original Renault',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_979653-MLB119483162557_102026-F-moldura-inferior-painel-renault-fluence-2011-a-2016-original.webp',
-      },
+      // ===================== 6. SOM AUTOMOTIVO =====================
+      { id: 57, name: 'Kit 2 Vias 6 Polegadas Rs 6.5 2w Relm Audio Symphony 200wrms', category: 'Som Automotivo', brand: 'RELM', spec: '6 polegadas · 200W RMS · Kit 2 vias', original: false, url: 'https://meli.la/1ZqMrFq', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_931940-MLA99340257992_112025-F.webp', offers: [{ brand: 'RELM', url: 'https://meli.la/1ZqMrFq', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_931940-MLA99340257992_112025-F.webp' }] },
+      { id: 153, name: 'Kit Alto Falante 2 Vias 180w 6,5 Pol Op90a Phantom Ophera', category: 'Som Automotivo', brand: 'OPHERA', spec: '6,5 polegadas · 180W · Kit 2 vias', original: false, url: 'https://meli.la/2FcfJcG', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_728263-MLA105759036815_012026-F.webp', offers: [{ brand: 'OPHERA', url: 'https://meli.la/2FcfJcG', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_728263-MLA105759036815_012026-F.webp' }] },
+      { id: 58, name: 'Multimídia Octacore 4+64gb', category: 'Som Automotivo', brand: 'Soaudio', spec: 'Central multimídia Android · CarPlay / GPS · 9"', original: false, url: 'https://meli.la/1vaoEeh', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_908529-MLB108935228655_032026-F-multimidia-renault-fluence-octacore-464gb-carplay-gps-9p.webp', offers: [{ brand: 'Soaudio', url: 'https://meli.la/1vaoEeh', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_908529-MLB108935228655_032026-F-multimidia-renault-fluence-octacore-464gb-carplay-gps-9p.webp' }] },
+      { id: 59, name: 'Moldura Multimídia 2din 9 Polegadas Renault Fluence', category: 'Som Automotivo', brand: 'Soaudio', spec: 'Acabamento do painel · 2 DIN · 9 polegadas', original: false, url: 'https://meli.la/1Y7UGzk', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_858868-MLB114216115171_072026-F-moldura-multimidia-2din-9-polegadas-renault-fluence.webp', offers: [{ brand: 'Soaudio', url: 'https://meli.la/1Y7UGzk', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_858868-MLB114216115171_072026-F-moldura-multimidia-2din-9-polegadas-renault-fluence.webp' }] },
+      { id: 60, name: 'Chicote Canbus Renault Fluence Todos Os Anos', category: 'Som Automotivo', brand: 'Soaudio', spec: 'Compatível com todos os anos · Fluence', original: false, url: 'https://meli.la/1ze6EoJ', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_853947-MLB121924107725_112026-F-chicote-canbus-renault-fluence-todos-os-anos.webp', offers: [{ brand: 'Soaudio', url: 'https://meli.la/1ze6EoJ', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_853947-MLB121924107725_112026-F-chicote-canbus-renault-fluence-todos-os-anos.webp' }] },
+      { id: 154, name: 'Chicote Canbus Fluence', category: 'Som Automotivo', brand: 'Aks', spec: 'Interface Canbus · Fluence', original: false, url: 'https://meli.la/2FVmvw2', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_623265-MLB90939969559_082025-F-chicote-canbus-fluence.webp', offers: [{ brand: 'Aks', url: 'https://meli.la/2FVmvw2', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_623265-MLB90939969559_082025-F-chicote-canbus-fluence.webp' }] },
+      { id: 61, name: 'Cabo Obd2 Extensor Grande 1.5 Metros 16 Pinos Automotivo', category: 'Som Automotivo', brand: '', spec: 'Extensor OBD2 de 1,5m (16 pinos)', original: false, url: 'https://meli.la/2QphSUe', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_809098-MLB94344734719_102025-F.webp', offers: [{ brand: '', url: 'https://meli.la/2QphSUe', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_809098-MLB94344734719_102025-F.webp' }] },
+      { id: 155, name: 'Scanner Automotivo Obd2 Placa Dupla Vs1.5 Elm327 Pic18f25k80', category: 'Som Automotivo', brand: '', spec: 'Placa dupla v1.5 · Chip PIC18F25K80 · Diagnóstico e DDT4ALL', original: false, url: 'https://meli.la/1gNoL8V', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_998781-MLB115481700431_082026-F-scanner-automotivo-obd2-placa-dupla-vs15-elm327-pic18f25k80.webp', offers: [{ brand: '', url: 'https://meli.la/1gNoL8V', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_998781-MLB115481700431_082026-F-scanner-automotivo-obd2-placa-dupla-vs15-elm327-pic18f25k80.webp' }] },
+      { id: 144, name: 'Moldura Multimídia 2din 9 Polegadas Renault Fluence Preto', category: 'Som Automotivo', brand: 'Aks Multimídia', spec: '2 DIN · 9 polegadas · Preto', original: false, url: 'https://meli.la/19kHq89', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_995931-MLB110077804715_042026-F-moldura-multimidia-2din-9-polegadas-renault-fluence-preto.webp', offers: [{ brand: 'Aks Multimídia', url: 'https://meli.la/19kHq89', original: false }] },
 
-      // --- CARROCERIA / ESTÉTICA EXTERNA ---
-      {
-        id: 156,
-        name: 'Cold Air Intake Para Renault Fluence 2011/2014 ABS 3D',
-        category: 'Carroceria/Estética externa',
-        brand: '3D',
-        link: 'https://meli.la/2wjGN8J',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_685263-MLB115536885681_082026-F-cold-air-intake-para-renault-fluence-20112014-abs-3d.webp',
-      },
-      {
-        id: 157,
-        name: 'Defletor Cold Air Intake Para Renault Fluence 2011/2014 ABS 3D',
-        category: 'Carroceria/Estética externa',
-        brand: '3D',
-        link: 'https://meli.la/2bS1TWx',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_973408-MLB115536557359_082026-F-cold-air-intake-para-renault-fluence-20112014-abs-3d.webp',
-      },
-      {
-        id: 159,
-        name: 'Gel Sensor De Chuva Renault Fluence 5ml',
-        category: 'Carroceria/Estética externa',
-        brand: 'Padrão',
-        link: 'https://meli.la/2aecnxi',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_714744-MLB90816406182_082025-F-gel-sensor-de-chuva-renault-megane-grand-tour-fluence-5ml.webp',
-      },
-      {
-        id: 169,
-        name: 'Manta Forro Capô Renault Fluence 11 - 18 Presilhas',
-        category: 'Carroceria/Estética externa',
-        brand: 'Padrão',
-        link: 'https://meli.la/31JEoti',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_949255-MLB51712891713_092022-F-manta-forro-capo-renault-fluence-11--18--presilhas.webp',
-      },
-      {
-        id: 170,
-        name: 'Kit Parachoque C/ Grades Diant. Renault Fluence 2010 A 2013',
-        category: 'Carroceria/Estética externa',
-        brand: 'Kit Completo',
-        link: 'https://meli.la/1sXH41n',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_917005-MLB89457874534_082025-F-kit-parachoque-c-grades-diant-renault-fluence-2010-a-2013.webp',
-      },
-      {
-        id: 171,
-        name: 'Emblema Tampa Traseira Renault Fluence',
-        category: 'Carroceria/Estética externa',
-        brand: 'Original',
-        link: 'https://meli.la/1DSRDMB',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_714067-MLB91205338154_092025-F-emblema-tampa-traseira-sandero-logan-duster-fluence.webp',
-      },
-      {
-        id: 172,
-        name: 'Capa Caixa Bateria Renault Fluence 11/18 ABS 3D',
-        category: 'Carroceria/Estética externa',
-        brand: '3D',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_960115-MLB121241083654_122026-F-capa-caixa-bateria-renault-fluence-1118-abs-3d.webp',
-      },
-      {
-        id: 173,
-        name: 'Duto De Entrada De Ar + Conexão Renault Fluence ABS 3D',
-        category: 'Carroceria/Estética externa',
-        brand: '3D',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_661411-MLB119922281094_112026-F-duto-de-entrada-de-ar--conexao-renault-fluence--abs-3d.webp',
-      },
-      {
-        id: 230,
-        name: 'Capa Módulo ECU + Duto De Ar Renault Fluence - Impressão 3D',
-        category: 'Carroceria/Estética externa',
-        brand: '3D',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_781937-MLB109210274315_032026-F-capa-modulo-ecu--duto-de-ar-renault-fluence--impressao-3d.webp',
-      },
-      {
-        id: 231,
-        name: 'Duto De Ar Renault Fluence ABS 3D',
-        category: 'Carroceria/Estética externa',
-        brand: '3D',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_647691-MLB123203461119_122026-F-capa-bateria--capa-ecu--duto-de-ar-renault-fluence-abs-3d.webp',
-      },
-      {
-        id: 232,
-        name: 'Kit Capa Bateria + Capa Módulo ECU + Duto De Ar Renault Fluence 11/18 ABS 3D Preto',
-        category: 'Carroceria/Estética externa',
-        brand: '3D',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_642594-MLB123162006121_122026-F-kit-capa-bateria--capa-modulo-ecu--duto-de-ar-renault-fluence-1118-abs-3d-preto.webp',
-      },
-      {
-        id: 233,
-        name: 'Capa Módulo ECU Renault Fluence Impressão 3D ABS Preto',
-        category: 'Carroceria/Estética externa',
-        brand: '3D',
-        link: 'https://meli.la/2a9S7Fq',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_816850-MLB121352105658_122026-F-capa-modulo-ecu-renault-fluence-impressao-3d-abs-preto.webp',
-      },
-      {
-        id: 234,
-        name: 'Capa ECU Renault Fluence ABS 3D',
-        category: 'Carroceria/Estética externa',
-        brand: '3D',
-        link: 'https://meli.la/2fKvays',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_911275-MLB123203636121_122026-F-capa-bateria--capa-ecu--duto-de-ar-renault-fluence-abs-3d.webp',
-      },
-      {
-        id: 235,
-        name: 'Capa Bateria Renault Fluence ABS 3D',
-        category: 'Carroceria/Estética externa',
-        brand: '3D',
-        link: '#',
-        image: 'https://http2.mlstatic.com/D_NQ_NP_2X_916758-MLB123203458979_122026-F-capa-bateria--capa-ecu--duto-de-ar-renault-fluence-abs-3d.webp',
-      },
+      // ===================== 7. ESTÉTICA INTERNA =====================
+      { id: 62, name: 'Limitador Porta Dianteira Renault Fluence 2011 A 2018', category: 'Estética Interna', brand: 'Renault Original', spec: '2011 a 2018 · Peça original Renault', original: true, url: 'https://meli.la/2dFE9oD', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_729815-MLB87431644244_072025-F-limitador-porta-dianteira-renault-fluence-2011-a-2018.webp', offers: [{ brand: 'Renault Original', url: 'https://meli.la/2dFE9oD', original: true, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_729815-MLB87431644244_072025-F-limitador-porta-dianteira-renault-fluence-2011-a-2018.webp' }] },
+      { id: 63, name: 'Limitador Da Porta Traseira Renault Fluence', category: 'Estética Interna', brand: 'Renault Original', spec: 'Peça original Renault', original: true, url: 'https://meli.la/1pJXUG8', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_671669-MLB93579604043_092025-F-limitador-da-porta-traseira-renault-fluence.webp', offers: [{ brand: 'Renault Original', url: 'https://meli.la/1pJXUG8', original: true, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_671669-MLB93579604043_092025-F-limitador-da-porta-traseira-renault-fluence.webp' }] },
+      { id: 64, name: 'ShiftPower', category: 'Estética Interna', brand: 'Faaftech', spec: 'Módulo de resposta do acelerador', original: false, url: 'https://meli.la/1mnxFzs', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_882432-MLB117606225678_102026-F-shiftpower-chip-modulo-que-tira-atraso-do-pedal-acelerador.webp', offers: [{ brand: 'Faaftech', url: 'https://meli.la/1mnxFzs', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_882432-MLB117606225678_102026-F-shiftpower-chip-modulo-que-tira-atraso-do-pedal-acelerador.webp' }] },
+      { id: 65, name: 'Tapete Fluence Traseiro 1 Pç Inteiriça Vinil Kapazi 2010 18', category: 'Estética Interna', brand: '', spec: '1 peça inteiriça · Vinil Kapazi · 2010 a 2018', original: false, url: 'https://meli.la/1WW54Xe', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_678696-MLB117876291525_092026-F-tapete-fluence-traseiro-1-pc-inteirica-vinil-kapazi-2010-18.webp', offers: [{ brand: '', url: 'https://meli.la/1WW54Xe', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_678696-MLB117876291525_092026-F-tapete-fluence-traseiro-1-pc-inteirica-vinil-kapazi-2010-18.webp' }] },
+      { id: 66, name: 'Tapete Fluence Capacho Kapazi Premium Sob Medida 2010 A 2018', category: 'Estética Interna', brand: '', spec: 'Sob medida · 2010 a 2018', original: false, url: 'https://meli.la/1XQHoTz', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_680667-MLB117873293669_092026-F-tapete-fluence-capacho-kapazi-premium-sob-medida-2010-a-2018.webp', offers: [{ brand: '', url: 'https://meli.la/1XQHoTz', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_680667-MLB117873293669_092026-F-tapete-fluence-capacho-kapazi-premium-sob-medida-2010-a-2018.webp' }] },
+      { id: 67, name: 'Defletor De Ar Do Radiador Renault Fluence', category: 'Estética Interna', brand: 'Renault Original', spec: 'Peça original Renault', original: true, url: 'https://meli.la/2stQ2yM', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_903520-MLB85677245624_062025-F-defletor-de-ar-do-radiador-renault-fluence.webp', offers: [{ brand: 'Renault Original', url: 'https://meli.la/2stQ2yM', original: true, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_903520-MLB85677245624_062025-F-defletor-de-ar-do-radiador-renault-fluence.webp' }] },
+      { id: 68, name: 'Manopla Alavanca De Marchas Fluence 2011 À 2019 8200806099', category: 'Estética Interna', brand: 'Eavae', spec: 'Câmbio automático · 2011 a 2019 · Cód. 8200806099', original: false, url: 'https://meli.la/2kbKMsm', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_779711-MLB113869597084_072026-F-manopla-alavanca-de-marchas-fluence-2011-a-2019-8200806099.webp', offers: [{ brand: 'Eavae', url: 'https://meli.la/2kbKMsm', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_779711-MLB113869597084_072026-F-manopla-alavanca-de-marchas-fluence-2011-a-2019-8200806099.webp' }] },
+      { id: 160, name: 'Manopla Alavanca De Marchas Fluence 2011 À 2019 8200806099', category: 'Estética Interna', brand: '', spec: 'Câmbio automático · 2011 a 2019 · Cód. 8200806099', original: false, url: 'https://meli.la/1TAJR4p', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_890730-MLB92512961719_092025-F-manopla-alavanca-de-marchas-fluence-2011-a-2019-8200806099.webp', offers: [{ brand: '', url: 'https://meli.la/1TAJR4p', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_890730-MLB92512961719_092025-F-manopla-alavanca-de-marchas-fluence-2011-a-2019-8200806099.webp' }] },
+      { id: 69, name: 'Puxador Impressão 3d Persiana Renault Fluence', category: 'Estética Interna', brand: '3D', spec: 'Impressão 3D', original: false, url: 'https://meli.la/1gDqt3R', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_859793-MLB115265910748_082026-F-puxador-impressao-3d-persiana-renault-fluence.webp', offers: [{ brand: '3D', url: 'https://meli.la/1gDqt3R', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_859793-MLB115265910748_082026-F-puxador-impressao-3d-persiana-renault-fluence.webp' }] },
+      { id: 70, name: 'Porta Objetos Impressão 3d - Painel Do Renault Fluence', category: 'Estética Interna', brand: '3D', spec: 'Impressão 3D · Painel', original: false, url: 'https://meli.la/13t41cy', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_709551-MLB115188804782_082026-F-porta-objetos-impressao-3d--painel-do-renault-fluence.webp', offers: [{ brand: '3D', url: 'https://meli.la/13t41cy', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_709551-MLB115188804782_082026-F-porta-objetos-impressao-3d--painel-do-renault-fluence.webp' }] },
+      { id: 71, name: 'Suporte Celular Console Central Renault Fluence Com Gaveta', category: 'Estética Interna', brand: '3D', spec: 'Impressão 3D · Com gaveta', original: false, url: 'https://meli.la/1zQmfeg', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_711576-MLB119056968836_112026-F-suporte-celular-console-central-renault-fluence-com-gaveta.webp', offers: [{ brand: '3D', url: 'https://meli.la/1zQmfeg', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_711576-MLB119056968836_112026-F-suporte-celular-console-central-renault-fluence-com-gaveta.webp' }] },
+      { id: 72, name: 'Tampa Apoio De Braço Console Central Fluence Impressão3d Abs', category: 'Estética Interna', brand: '3D', spec: 'Impressão 3D ABS', original: false, url: 'https://meli.la/2skkh7W', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_725078-MLB119447157401_102026-F-tampa-apoio-de-braco-console-central-fluence-impressao3d-abs.webp', offers: [{ brand: '3D', url: 'https://meli.la/2skkh7W', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_725078-MLB119447157401_102026-F-tampa-apoio-de-braco-console-central-fluence-impressao3d-abs.webp' }] },
+      { id: 73, name: 'Impressão 3d Abs Tampa Esguicho Farol Renault Fluence 11/14', category: 'Estética Interna', brand: '3D', spec: 'Impressão 3D ABS · 2011 a 2014', original: false, url: 'https://meli.la/2KsKpeS', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_626178-MLB116587329097_082026-F-impressao-3d-abs-tampa-esguicho-farol-renault-fluence-1114.webp', offers: [{ brand: '3D', url: 'https://meli.la/2KsKpeS', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_626178-MLB116587329097_082026-F-impressao-3d-abs-tampa-esguicho-farol-renault-fluence-1114.webp' }] },
+      { id: 74, name: 'Moldura De Coifa De Cambio Manual - Renault Fluence', category: 'Estética Interna', brand: '3D', spec: 'Impressão 3D', original: false, url: 'https://meli.la/1Lhhic9', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_670962-MLB115295241996_082026-F-moldura-de-coifa-de-cambio-manual--renault-fluence.webp', offers: [{ brand: '3D', url: 'https://meli.la/1Lhhic9', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_670962-MLB115295241996_082026-F-moldura-de-coifa-de-cambio-manual--renault-fluence.webp' }] },
+      { id: 75, name: 'Comando Vidros Lado Motorista Renault Fluence 2008 À 2016', category: 'Estética Interna', brand: '', spec: 'Lado motorista · 2008 a 2016', original: false, url: 'https://meli.la/2VF3fDf', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_912212-MLB110695513180_052026-F-comando-vidros-lado-motorista-renault-fluence-2008-a-2016-nf.webp', offers: [{ brand: '', url: 'https://meli.la/2VF3fDf', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_912212-MLB110695513180_052026-F-comando-vidros-lado-motorista-renault-fluence-2008-a-2016-nf.webp' }] },
+      { id: 123, name: 'Acessórios Fluence Lixeira 14', category: 'Estética Interna', brand: '', spec: 'Lixeira automotiva interna', original: false, url: 'https://meli.la/2PxdgJy', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_668465-MLB73255474453_122023-F-acessorios-renault-duster-kwid-fluence-lixeira-14.webp', offers: [{ brand: '', url: 'https://meli.la/2PxdgJy', original: false }] },
+      { id: 137, name: 'Botão Regulagem Farol Renault Fluence 251900007r', category: 'Estética Interna', brand: '', spec: 'Código OEM: 251900007R', original: false, url: 'https://meli.la/21CF1iX', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_818456-MLB120965553400_112026-F-botao-regulagem-farol-renault-fluence-clio-251900007r.webp', offers: [{ brand: '', url: 'https://meli.la/21CF1iX', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_818456-MLB120965553400_112026-F-botao-regulagem-farol-renault-fluence-clio-251900007r.webp' }] },
+      { id: 138, name: 'Moldura Esquerda Painel 689216423r Renault Fluence 2011/2017', category: 'Estética Interna', brand: '', spec: 'Lado esquerdo · 2011 a 2017 · Cód. 689216423R', original: false, url: 'https://meli.la/29c3Tkd', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_670749-MLB107454180451_022026-F-moldura-esquerda-painel-689216423r-renault-fluence-20112017.webp', offers: [{ brand: '', url: 'https://meli.la/29c3Tkd', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_670749-MLB107454180451_022026-F-moldura-esquerda-painel-689216423r-renault-fluence-20112017.webp' }] },
+      { id: 139, name: 'Moldura Direita Painel 689200393r Renault Fluence 2011/2017', category: 'Estética Interna', brand: '', spec: 'Lado direito · 2011 a 2017 · Cód. 689200393R', original: false, url: 'https://meli.la/2Rvr1pm', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_894371-MLB107454146355_022026-F-moldura-direita-painel-689200393r-renault-fluence-20112017.webp', offers: [{ brand: '', url: 'https://meli.la/2Rvr1pm', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_894371-MLB107454146355_022026-F-moldura-direita-painel-689200393r-renault-fluence-20112017.webp' }] },
+      { id: 140, name: 'Acabamento Inferior Painel Renault Fluence 2011-2018 Esq', category: 'Estética Interna', brand: '', spec: 'Lado esquerdo · 2011 a 2018', original: false, url: 'https://meli.la/2GNQVBs', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_748874-MLB120925588102_112026-F-acabamento-inferior-painel-renault-fluence-20112018-esq.webp', offers: [{ brand: '', url: 'https://meli.la/2GNQVBs', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_748874-MLB120925588102_112026-F-acabamento-inferior-painel-renault-fluence-20112018-esq.webp' }] },
+      { id: 141, name: 'Moldura Inferior Painel Renault Fluence 2011 A 2016', category: 'Estética Interna', brand: 'Renault Original', spec: '2011 a 2016 · Peça original Renault', original: true, url: 'https://meli.la/2JsSK2G', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_979653-MLB119483162557_102026-F-moldura-inferior-painel-renault-fluence-2011-a-2016-original.webp', offers: [{ brand: 'Renault Original', url: 'https://meli.la/2JsSK2G', original: true, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_979653-MLB119483162557_102026-F-moldura-inferior-painel-renault-fluence-2011-a-2016-original.webp' }] },
+      { id: 142, name: 'Borracha Capa Pedal Renault Fluence Freio Automat. Embreagem', category: 'Estética Interna', brand: '', spec: 'Pedal de freio (automático) ou embreagem', original: false, url: 'https://meli.la/1WHhrFu', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_866687-MLB71303616465_082023-F-borracha-capa-pedal-renault-fluence-freio-automat-embreagem.webp', offers: [{ brand: '', url: 'https://meli.la/1WHhrFu', original: false }] },
+      { id: 165, name: 'Moldura Indicador Cambio Auto Fluence 2011 2018', category: 'Estética Interna', brand: '', spec: 'Câmbio automático · 2011 a 2018', original: false, url: 'https://meli.la/19R48UD', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_982674-MLB121903820011_112026-F-moldura-indicador-cambio-auto-fluence-2011-2018.webp', offers: [{ brand: '', url: 'https://meli.la/19R48UD', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_982674-MLB121903820011_112026-F-moldura-indicador-cambio-auto-fluence-2011-2018.webp' }] },
+      { id: 166, name: 'Kit Batente Porta Renault Fluence 2011 A 2015', category: 'Estética Interna', brand: '', spec: '2011 a 2015 · Kit batente da porta', original: false, url: 'https://meli.la/14xebR8', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_611619-MLB111994644541_052026-F-kit-batente-porta-renault-fluence-2011-a-2015.webp', offers: [{ brand: '', url: 'https://meli.la/14xebR8', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_611619-MLB111994644541_052026-F-kit-batente-porta-renault-fluence-2011-a-2015.webp' }] },
+      { id: 167, name: 'Interruptor Vidro 254118044r Renault Fluence', category: 'Estética Interna', brand: '', spec: 'Código OEM: 254118044R', original: false, url: 'https://meli.la/2UjcVrq', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_859008-MLB119049011430_112026-F-interruptor-vidro-254118044r-renault-clio-duster-fluence.webp', offers: [{ brand: '', url: 'https://meli.la/2UjcVrq', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_859008-MLB119049011430_112026-F-interruptor-vidro-254118044r-renault-clio-duster-fluence.webp' }] },
+      { id: 168, name: 'Botão Start Stop Renault Fluence', category: 'Estética Interna', brand: '', spec: 'Botão de partida Start/Stop · Fluence', original: false, url: 'https://meli.la/28r7knw', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_983783-MLB110474918287_042026-F-botao-start-stop-renault-fluence-megane.webp', offers: [{ brand: '', url: 'https://meli.la/28r7knw', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_983783-MLB110474918287_042026-F-botao-start-stop-renault-fluence-megane.webp' }] },
+
+      // ===================== 8. CARROCERIA/ESTÉTICA EXTERNA =====================
+      { id: 76, name: 'Par Do Guia Parachoque Dianteiro', category: 'Carroceria/Estética externa', brand: 'Renault Original', spec: 'Peça original Renault', original: true, url: 'https://meli.la/2w91S5m', offers: [{ brand: 'Renault Original', url: 'https://meli.la/2w91S5m', original: true }] },
+      { id: 77, name: 'Acabamento lateral da churrasqueira do para-brisa', category: 'Carroceria/Estética externa', brand: 'Renault Original', spec: 'Peça original Renault', original: true, url: 'https://meli.la/18aAGLh', offers: [{ brand: 'Renault Original', url: 'https://meli.la/18aAGLh', original: true }] },
+      { id: 78, name: 'Tampa do reservatório do limpador do para-brisa', category: 'Carroceria/Estética externa', brand: 'Renault Original', spec: 'Peça original Renault', original: true, url: 'https://meli.la/2rkbDe5', offers: [{ brand: 'Renault Original', url: 'https://meli.la/2rkbDe5', original: true }] },
+      { id: 79, name: 'Para-choque dianteiro', category: 'Carroceria/Estética externa', brand: 'Renault Original', spec: 'Peça original Renault', original: true, url: 'https://meli.la/16w1gkm', offers: [{ brand: 'Renault Original', url: 'https://meli.la/16w1gkm', original: true }] },
+      { id: 80, name: 'Palheta do limpador do para-brisa', category: 'Carroceria/Estética externa', brand: 'Bosch, Cinoy', spec: '2 opções de marca disponíveis', original: false, url: 'https://meli.la/1kt7LAW', offers: [{ brand: 'Bosch', url: 'https://meli.la/1kt7LAW', original: false }, { brand: 'Cinoy', url: 'https://meli.la/1C8Wt47', original: false }] },
+      { id: 81, name: 'Aerofólio', category: 'Carroceria/Estética externa', brand: '', spec: '', original: false, url: 'https://meli.la/2ifQsWc', offers: [{ brand: '', url: 'https://meli.la/2ifQsWc', original: false }] },
+      { id: 82, name: 'Soleira', category: 'Carroceria/Estética externa', brand: 'Porta-Malas, Parachoque', spec: '2 opções disponíveis', original: false, url: 'https://meli.la/333h4fj', offers: [{ brand: 'Porta-Malas', url: 'https://meli.la/333h4fj', original: false }, { brand: 'Parachoque', url: 'https://meli.la/1RBRX9e', original: false }] },
+      { id: 83, name: 'Parabarro Dianteiro', category: 'Carroceria/Estética externa', brand: 'Renault Original', spec: 'Lado direito e esquerdo', original: true, url: 'https://meli.la/2Pcv6RL', offers: [{ brand: 'Renault Original Direito', url: 'https://meli.la/2Pcv6RL', original: true }, { brand: 'Renault Original Esquerdo', url: 'https://meli.la/2Pcv6RL', original: true }] },
+      { id: 84, name: 'Capa Bateria Renault Fluence Abs 3d', category: 'Carroceria/Estética externa', brand: '3D', spec: 'Impressão 3D ABS', original: false, url: 'https://meli.la/1ZhR18Q', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_916758-MLB123203458979_122026-F-capa-bateria--capa-ecu--duto-de-ar-renault-fluence-abs-3d.webp', offers: [{ brand: '3D', url: 'https://meli.la/1ZhR18Q', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_916758-MLB123203458979_122026-F-capa-bateria--capa-ecu--duto-de-ar-renault-fluence-abs-3d.webp' }] },
+      { id: 85, name: 'Tampa Tanque Combustível', category: 'Carroceria/Estética externa', brand: '3D', spec: 'Impressão 3D', original: false, url: 'https://meli.la/2xNg6BC', offers: [{ brand: '3D', url: 'https://meli.la/2xNg6BC', original: false }] },
+      { id: 86, name: 'Tampa Impressa Em 3d Farol De Milha Neblina', category: 'Carroceria/Estética externa', brand: '3D', spec: 'Impressão 3D', original: false, url: 'https://meli.la/2EMwPnw', offers: [{ brand: '3D', url: 'https://meli.la/2EMwPnw', original: false }] },
+      { id: 87, name: 'Duto De Ar Renault Fluence Abs 3d', category: 'Carroceria/Estética externa', brand: '3D', spec: 'Impressão 3D ABS', original: false, url: 'https://meli.la/2GjSgiV', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_647691-MLB123203461119_122026-F-capa-bateria--capa-ecu--duto-de-ar-renault-fluence-abs-3d.webp', offers: [{ brand: '3D', url: 'https://meli.la/2GjSgiV', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_647691-MLB123203461119_122026-F-capa-bateria--capa-ecu--duto-de-ar-renault-fluence-abs-3d.webp' }] },
+      { id: 88, name: 'Duto De Entrada De Ar + Conexão Renault Fluence | Abs 3d', category: 'Carroceria/Estética externa', brand: '3D', spec: 'Impressão 3D ABS', original: false, url: 'https://meli.la/2oivwn5', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_661411-MLB119922281094_112026-F-duto-de-entrada-de-ar--conexao-renault-fluence--abs-3d.webp', offers: [{ brand: '3D', url: 'https://meli.la/2oivwn5', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_661411-MLB119922281094_112026-F-duto-de-entrada-de-ar--conexao-renault-fluence--abs-3d.webp' }] },
+      { id: 89, name: 'Capa Módulo Ecu + Duto De Ar Renault Fluence - Impressão 3d', category: 'Carroceria/Estética externa', brand: '3D', spec: 'Impressão 3D', original: false, url: 'https://meli.la/2CujsK8', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_781937-MLB109210274315_032026-F-capa-modulo-ecu--duto-de-ar-renault-fluence--impressao-3d.webp', offers: [{ brand: '3D', url: 'https://meli.la/2CujsK8', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_781937-MLB109210274315_032026-F-capa-modulo-ecu--duto-de-ar-renault-fluence--impressao-3d.webp' }] },
+      { id: 90, name: 'Capa Modulo Ecu Renault Fluence Impressao 3d Abs Preto', category: 'Carroceria/Estética externa', brand: '3D', spec: 'Impressão 3D ABS Preto', original: false, url: 'https://meli.la/2a9S7Fq', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_816850-MLB121352105658_122026-F-capa-modulo-ecu-renault-fluence-impressao-3d-abs-preto.webp', offers: [{ brand: '3D', url: 'https://meli.la/2a9S7Fq', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_816850-MLB121352105658_122026-F-capa-modulo-ecu-renault-fluence-impressao-3d-abs-preto.webp' }] },
+      { id: 172, name: 'Capa Ecu Renault Fluence Abs 3d', category: 'Carroceria/Estética externa', brand: '3D', spec: 'Impressão 3D ABS', original: false, url: 'https://meli.la/2fKvays', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_911275-MLB123203636121_122026-F-capa-bateria--capa-ecu--duto-de-ar-renault-fluence-abs-3d.webp', offers: [{ brand: '3D', url: 'https://meli.la/2fKvays', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_911275-MLB123203636121_122026-F-capa-bateria--capa-ecu--duto-de-ar-renault-fluence-abs-3d.webp' }] },
+      { id: 91, name: 'Kit Capa Bateria + Capa Módulo Ecu + Duto De Ar Renault Fluence 11/18 Abs 3d Preto', category: 'Carroceria/Estética externa', brand: '3D', spec: 'Impressão 3D ABS Preto · 2011–2018', original: false, url: 'https://meli.la/2rzdCpt', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_642594-MLB123162006121_122026-F-kit-capa-bateria--capa-modulo-ecu--duto-de-ar-renault-fluence-1118-abs-3d-preto.webp', offers: [{ brand: '3D', url: 'https://meli.la/2rzdCpt', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_642594-MLB123162006121_122026-F-kit-capa-bateria--capa-modulo-ecu--duto-de-ar-renault-fluence-1118-abs-3d-preto.webp' }] },
+      { id: 92, name: 'Capa Caixa Bateria Renault Fluence 11/18 Abs 3d', category: 'Carroceria/Estética externa', brand: '3D', spec: 'Impressão 3D ABS · 2011–2018', original: false, url: 'https://meli.la/1ZhR18Q', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_960115-MLB121241083654_122026-F-capa-caixa-bateria-renault-fluence-1118-abs-3d.webp', offers: [{ brand: '3D', url: 'https://meli.la/1ZhR18Q', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_960115-MLB121241083654_122026-F-capa-caixa-bateria-renault-fluence-1118-abs-3d.webp' }] },
+      { id: 93, name: 'Tampa De Acesso Farol De Milha', category: 'Carroceria/Estética externa', brand: '3D', spec: 'Impressão 3D', original: false, url: 'https://meli.la/1nGoGM5', offers: [{ brand: '3D', url: 'https://meli.la/1nGoGM5', original: false }] },
+      { id: 94, name: 'Bigode Frontal - Bigode - Renault Fluence Gt - 2012- 2014', category: 'Carroceria/Estética externa', brand: '3D', spec: 'Impressão 3D · Fluence GT 2012–2014', original: false, url: 'https://meli.la/2PjrLAz', offers: [{ brand: '3D', url: 'https://meli.la/2PjrLAz', original: false }] },
+      { id: 95, name: 'Spoiler Traseiro Para Renault Fluence - Impressão 3d Em Abs', category: 'Carroceria/Estética externa', brand: '3D', spec: 'Impressão 3D em ABS', original: false, url: 'https://meli.la/2dWXqq2', offers: [{ brand: '3D', url: 'https://meli.la/2dWXqq2', original: false }] },
+      { id: 96, name: 'Par Borracha De Porta Dianteira Ou Traseira', category: 'Carroceria/Estética externa', brand: '', spec: 'Par de borrachas de vedação', original: false, url: 'https://meli.la/1d9eJtE', offers: [{ brand: '', url: 'https://meli.la/1d9eJtE', original: false }] },
+      { id: 98, name: 'Angel Eyes Led Drl P/ Fluence', category: 'Carroceria/Estética externa', brand: 'EXPAMP', spec: 'Soft Light · Full LED 12V · IP65 · Par (02 peças)', original: false, url: 'https://meli.la/2VuFrPx', offers: [{ brand: 'EXPAMP', url: 'https://meli.la/2VuFrPx', original: false }] },
+      { id: 99, name: 'Retrovisor Fluence 2010 A 2018 Eletrico Com Pisca', category: 'Carroceria/Estética externa', brand: 'Lado Esquerdo/Motorista, Lado Direito/Passageiro', spec: 'Elétrico com pisca · 2010 a 2018', original: false, url: 'https://meli.la/1L3QKH9', offers: [{ brand: 'Lado Esquerdo/Motorista', url: 'https://meli.la/1L3QKH9', original: false }, { brand: 'Lado Direito/Passageiro', url: 'https://meli.la/1L3QKH9', original: false }] },
+      { id: 100, name: 'Grade Central Parachoque Fluence 2010 2011 2012 2013', category: 'Carroceria/Estética externa', brand: '', spec: 'Para-choque dianteiro · 2010 a 2013', original: false, url: 'https://meli.la/2K3yPoD', offers: [{ brand: '', url: 'https://meli.la/2K3yPoD', original: false }] },
+      { id: 101, name: 'Jogo Emblema Renault Cromado Centro Roda Calota Boton 5cm', category: 'Carroceria/Estética externa', brand: '', spec: 'Centro de roda / Calota · Boton 5cm cromado', original: false, url: 'https://meli.la/1tHWxxf', offers: [{ brand: '', url: 'https://meli.la/1tHWxxf', original: false }] },
+      { id: 102, name: 'Emblema Grade Dianteira Fluence 2011 Em Diante 628950019r', category: 'Carroceria/Estética externa', brand: 'Renault Original', spec: 'Grade dianteira · 2011 em diante · Cód. 628950019R', original: true, url: 'https://meli.la/2UnchAC', offers: [{ brand: 'Renault Original', url: 'https://meli.la/2UnchAC', original: true }] },
+      { id: 116, name: 'Bomba Esguicho Reserv Limpador Parabrisa Fluence Preto 12v', category: 'Carroceria/Estética externa', brand: '', spec: '12V · Preto · Reservatório do limpador do para-brisa', original: false, url: 'https://meli.la/2eZwKGE', offers: [{ brand: '', url: 'https://meli.la/2eZwKGE', original: false }] },
+      { id: 121, name: 'Gel/Dupla Face Para Sensor De Chuva Fluence', category: 'Carroceria/Estética externa', brand: '', spec: 'Fixação do sensor de chuva no para-brisa', original: false, url: 'https://meli.la/2DadVxg', offers: [{ brand: '', url: 'https://meli.la/2DadVxg', original: false }] },
+      { id: 124, name: 'Farol Renault Fluence', category: 'Carroceria/Estética externa', brand: 'Lado Esquerdo/Motorista, Lado Direito/Passageiro', spec: '2 opções de lado disponíveis', original: false, url: 'https://meli.la/33iBvjM', offers: [{ brand: 'Lado Esquerdo/Motorista', url: 'https://meli.la/33iBvjM', original: false }, { brand: 'Lado Direito/Passageiro', url: 'https://meli.la/1zAAmEc', original: false }] },
+      { id: 128, name: 'Capa Retrovisor Pisca Seta Esquerdo', category: 'Carroceria/Estética externa', brand: '', spec: 'Lado esquerdo', original: false, url: 'https://meli.la/13EDAWE', offers: [{ brand: '', url: 'https://meli.la/13EDAWE', original: false }] },
+      { id: 129, name: 'Forro Capô 2011/2018 Autoadesivo', category: 'Carroceria/Estética externa', brand: 'Grud', spec: '2011 a 2018 · Aplicação autoadesiva', original: false, url: 'https://meli.la/2bZCtxm', offers: [{ brand: 'Grud', url: 'https://meli.la/2bZCtxm', original: false }] },
+      { id: 130, name: 'Adesivo Faixas Laterais Sport', category: 'Carroceria/Estética externa', brand: '', spec: 'Acessório estético lateral', original: false, url: 'https://meli.la/1RiX6QA', offers: [{ brand: '', url: 'https://meli.la/1RiX6QA', original: false }] },
+      { id: 132, name: 'Friso Tampa Traseira', category: 'Carroceria/Estética externa', brand: '', spec: 'Acabamento da tampa do porta-malas', original: false, url: 'https://meli.la/2hWdbVy', offers: [{ brand: '', url: 'https://meli.la/2hWdbVy', original: false }] },
+      { id: 134, name: 'KIT Macaco Automotivo Chave De Roda 17mm Triângulo Renault Fluence 2011 A 2018', category: 'Carroceria/Estética externa', brand: '', spec: 'Kit macaco, chave de roda 17mm e triângulo · 2011 a 2018', original: false, url: 'https://meli.la/2sza5Rr', offers: [{ brand: '', url: 'https://meli.la/2sza5Rr', original: false }] },
+      { id: 136, name: '10 Peças Presilha Grampo Parafuso Parabarro Renault Fluence', category: 'Carroceria/Estética externa', brand: '', spec: 'Kit com 10 peças · Fixação do parabarro', original: false, url: 'https://meli.la/16F2Fpn', offers: [{ brand: '', url: 'https://meli.la/16F2Fpn', original: false }] },
+      { id: 156, name: 'Cold Air Intake Para Renault Fluence 2011/2014 Abs 3d', category: 'Carroceria/Estética externa', brand: '3D', spec: 'Impressão 3D ABS · 2011 a 2014', original: false, url: 'https://meli.la/2wjGN8J', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_685263-MLB115536885681_082026-F-cold-air-intake-para-renault-fluence-20112014-abs-3d.webp', offers: [{ brand: '3D', url: 'https://meli.la/2wjGN8J', original: false }] },
+      { id: 157, name: 'Defletor Cold Air Intake Para Renault Fluence 2011/2014 Abs 3d', category: 'Carroceria/Estética externa', brand: '3D', spec: 'Impressão 3D ABS · 2011 a 2014', original: false, url: 'https://meli.la/2bS1TWx', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_973408-MLB115536557359_082026-F-cold-air-intake-para-renault-fluence-20112014-abs-3d.webp', offers: [{ brand: '3D', url: 'https://meli.la/2bS1TWx', original: false }] },
+      { id: 159, name: 'Gel Sensor De Chuva Renault Fluence 5ml', category: 'Carroceria/Estética externa', brand: '', spec: '5ml · Fixação do sensor de chuva no para-brisa', original: false, url: 'https://meli.la/2aecnxi', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_714744-MLB90816406182_082025-F-gel-sensor-de-chuva-renault-megane-grand-tour-fluence-5ml.webp', offers: [{ brand: '', url: 'https://meli.la/2aecnxi', original: false }] },
+      { id: 169, name: 'Manta Forro Capô Renault Fluence 11 - 18 Presilhas', category: 'Carroceria/Estética externa', brand: '', spec: '2011 a 2018 · Acompanha presilhas', original: false, url: 'https://meli.la/31JEoti', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_949255-MLB51712891713_092022-F-manta-forro-capo-renault-fluence-11--18--presilhas.webp', offers: [{ brand: '', url: 'https://meli.la/31JEoti', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_949255-MLB51712891713_092022-F-manta-forro-capo-renault-fluence-11--18--presilhas.webp' }] },
+      { id: 170, name: 'Kit Parachoque C/ Grades Diant. Renault Fluence 2010 A 2013', category: 'Carroceria/Estética externa', brand: '', spec: 'Para-choque com grades dianteiras · 2010 a 2013', original: false, url: 'https://meli.la/1sXH41n', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_917005-MLB89457874534_082025-F-kit-parachoque-c-grades-diant-renault-fluence-2010-a-2013.webp', offers: [{ brand: '', url: 'https://meli.la/1sXH41n', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_917005-MLB89457874534_082025-F-kit-parachoque-c-grades-diant-renault-fluence-2010-a-2013.webp' }] },
+      { id: 171, name: 'Emblema Tampa Traseira Renault Fluence', category: 'Carroceria/Estética externa', brand: '', spec: 'Emblema traseiro · Fluence', original: false, url: 'https://meli.la/1DSRDMB', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_714067-MLB91205338154_092025-F-emblema-tampa-traseira-sandero-logan-duster-fluence.webp', offers: [{ brand: '', url: 'https://meli.la/1DSRDMB', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_714067-MLB91205338154_092025-F-emblema-tampa-traseira-sandero-logan-duster-fluence.webp' }] },
+
+      // ===================== 9. LIMPEZA =====================
+      { id: 104, name: 'Revitalizador Plásticos Vonixx Restaurax 500ml + Aplicador', category: 'Limpeza', brand: 'Vonixx', spec: '500ml + aplicador · Revitalização de plásticos externos', original: false, url: 'https://meli.la/2f2X6AD', offers: [{ brand: 'Vonixx', url: 'https://meli.la/2f2X6AD', original: false }] },
+      { id: 105, name: 'Intense Renovador De Plástico Interno 240ml', category: 'Limpeza', brand: 'Vonixx', spec: '240ml · Acabamento natural para plásticos internos', original: false, url: 'https://meli.la/2CoP7Ho', offers: [{ brand: 'Vonixx', url: 'https://meli.la/2CoP7Ho', original: false }] },
+      { id: 106, name: 'Limpador Limpeza Interna Automotivo Sintra Fast 500ml', category: 'Limpeza', brand: 'Vonixx', spec: '500ml · Limpeza interna automotiva bactericida', original: false, url: 'https://meli.la/1Jkccwp', offers: [{ brand: 'Vonixx', url: 'https://meli.la/1Jkccwp', original: false }] },
+      { id: 107, name: 'Shampoo Automotivo Neutro Concentrado V-Floc 1,5L', category: 'Limpeza', brand: 'Vonixx', spec: '1,5L · pH neutro concentrado', original: false, url: 'https://meli.la/1wPRr6g', offers: [{ brand: 'Vonixx', url: 'https://meli.la/1wPRr6g', original: false }] },
+      { id: 108, name: 'V-MOL Shampoo Automotivo Limpeza Concentrado 1,5L', category: 'Limpeza', brand: 'Vonixx', spec: '1,5L · Desincrustante biodegradável', original: false, url: 'https://meli.la/12amKst', offers: [{ brand: 'Vonixx', url: 'https://meli.la/12amKst', original: false }] },
+      { id: 109, name: 'Cera Líquida Automotiva Carnaúba Plus 500ml', category: 'Limpeza', brand: 'Vonixx', spec: '500ml · Brilho e proteção com carnaúba', original: false, url: 'https://meli.la/1624e9f', offers: [{ brand: 'Vonixx', url: 'https://meli.la/1624e9f', original: false }] },
+      { id: 110, name: 'Limpador de Rodas e Motores Vexus 500ml', category: 'Limpeza', brand: 'Vonixx', spec: '500ml · Limpeza segura para rodas e cofre do motor', original: false, url: 'https://meli.la/22JkqFz', offers: [{ brand: 'Vonixx', url: 'https://meli.la/22JkqFz', original: false }] },
+      { id: 111, name: 'Impact Pré-Lavagem Limpa Motor e Caixa de Roda 1,5L', category: 'Limpeza', brand: 'Vonixx', spec: '1,5L · Pré-lavagem pesada para motor e caixa de roda', original: false, url: 'https://meli.la/1QWKY3S', offers: [{ brand: 'Vonixx', url: 'https://meli.la/1QWKY3S', original: false }] },
+      { id: 112, name: 'Selante Cerâmico Cristalizador De Vidro Para-brisa Pintura Hydrox Fast 500ml', category: 'Limpeza', brand: 'Vonixx', spec: '500ml · Selante cerâmico e cristalizador hidro-repelente', original: false, url: 'https://meli.la/2vZhEQ3', offers: [{ brand: 'Vonixx', url: 'https://meli.la/2vZhEQ3', original: false }] },
+      { id: 113, name: 'Kit Lavagem Shampoo Cera Tok Final Intense Sintra Couro', category: 'Limpeza', brand: 'Vonixx', spec: 'Kit completo · Shampoo, Cera Tok Final, Intense, Sintra e Couro', original: false, url: 'https://meli.la/1BJJHA1', offers: [{ brand: 'Vonixx', url: 'https://meli.la/1BJJHA1', original: false }] }
     ];
 
-    // Estado da interface
-    let activeCategory = 'Todas';
-    let searchQuery = '';
-    let toastTimer = null;
+    // =========================================================================
+    // 2. ESTADO E UTILITÁRIOS
+    // =========================================================================
+    let state = {
+      category: 'Todas',
+      search: '',
+      onlyOriginal: false,
+      activePin: null
+    };
 
-    const categoryPillsEl = document.getElementById('categoryPills');
-    const partsGridEl = document.getElementById('partsGrid');
-    const emptyStateEl = document.getElementById('emptyState');
-    const searchInputEl = document.getElementById('searchInput');
-    const clearSearchBtnEl = document.getElementById('clearSearchBtn');
-    const resetFiltersBtnEl = document.getElementById('resetFiltersBtn');
-    const sectionHeadingEl = document.getElementById('sectionHeading');
-    const resultCountEl = document.getElementById('resultCount');
-    const totalBadgeEl = document.getElementById('totalBadge');
-    const totalBadgeDesktopEl = document.getElementById('totalBadgeDesktop');
-    const toastEl = document.getElementById('toast');
-
-    // Exibe aviso temporário quando um item ainda não tem link configurado
-    function showToast(message) {
-      toastEl.textContent = message;
-      toastEl.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toastEl.classList.add('hidden');
-      }, 2800);
+    function splitBrandAndVariant(rawBrand) {
+      if (!rawBrand) return { brand: '', variant: '' };
+      const str = String(rawBrand).trim();
+      const parenIdx = str.indexOf('(');
+      if (parenIdx > 0) {
+        return {
+          brand: str.slice(0, parenIdx).trim(),
+          variant: str.slice(parenIdx).replace(/^\(|\)$/g, '').trim()
+        };
+      }
+      const suffixes = [
+        'Lado Esquerdo/Motorista',
+        'Lado Direito/Passageiro',
+        'Lado Esquerdo',
+        'Lado Direito',
+        'Lado direito',
+        'Pré-Catalisador',
+        'Superior',
+        'Inferior',
+        'UNIDADE',
+        'Unidade',
+        'PAR'
+      ];
+      for (const sfx of suffixes) {
+        if (str === sfx) return { brand: '', variant: sfx };
+        if (str.endsWith(' ' + sfx)) {
+          return {
+            brand: str.slice(0, str.length - sfx.length).trim(),
+            variant: sfx
+          };
+        }
+      }
+      return { brand: str, variant: '' };
     }
 
-    // Normaliza texto para busca insensível a acentos e maiúsculas
-    function normalize(text) {
-      return String(text || '')
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '');
-    }
+    function getExpandedItems() {
+      const expanded = [];
+      PARTS_DATA.forEach(part => {
+        const offers = (Array.isArray(part.offers) && part.offers.length > 0)
+          ? part.offers
+          : [{ brand: part.brand, url: part.url, original: part.original, image: part.image }];
 
-    // Renderiza os botões de categoria
-    function renderCategoryPills() {
-      categoryPillsEl.innerHTML = '';
-      CATEGORIES.forEach((cat) => {
-        const count =
-          cat === 'Todas'
-            ? PARTS_DATA.length
-            : PARTS_DATA.filter((p) => p.category === cat).length;
-
-        const isActive = activeCategory === cat;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = isActive
-          ? 'shrink-0 inline-flex items-center gap-1.5 rounded-full bg-amber-500 px-3.5 py-2 text-xs font-bold text-slate-950 shadow-lg shadow-amber-500/20 transition'
-          : 'shrink-0 inline-flex items-center gap-1.5 rounded-full border border-slate-800 bg-slate-900 px-3.5 py-2 text-xs font-medium text-slate-300 transition hover:border-slate-700 hover:bg-slate-800 hover:text-white';
-
-        btn.innerHTML = `<span>${cat}</span><span class="rounded-full px-1.5 py-0.5 text-[10px] ${
-          isActive ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-800 text-slate-400'
-        }">${count}</span>`;
-
-        btn.addEventListener('click', () => {
-          activeCategory = cat;
-          renderCategoryPills();
-          renderParts();
+        offers.forEach((offer, idx) => {
+          const { brand: cleanBrand, variant } = splitBrandAndVariant(offer.brand);
+          const displayTitle = variant ? `${part.name} — ${variant}` : part.name;
+          expanded.push({
+            uid: `${part.id}-${idx}`,
+            name: displayTitle,
+            baseName: part.name,
+            category: part.category,
+            brand: cleanBrand || offer.brand || '',
+            spec: part.spec,
+            original: Boolean(offer.original || part.original),
+            url: offer.url || part.url,
+            image: offer.image || part.image || ''
+          });
         });
-        categoryPillsEl.appendChild(btn);
+      });
+      return expanded;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-message');
+      if (!toast || !msgEl) return;
+      msgEl.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    function selectCategory(catId, scrollToCatalog = false) {
+      state.category = catId;
+      const catObj = CATEGORIES.find(c => c.id === catId);
+      state.activePin = catObj ? catObj.pin : null;
+
+      document.querySelectorAll('.hotspot-pin').forEach(p => {
+        p.classList.toggle('active', Number(p.dataset.pin) === state.activePin);
+      });
+      document.querySelectorAll('.legend-btn').forEach(b => {
+        const isAct = Number(b.dataset.pin) === state.activePin;
+        b.classList.toggle('bg-amber-500', isAct);
+        b.classList.toggle('text-slate-950', isAct);
+        b.classList.toggle('border-amber-400', isAct);
+        b.classList.toggle('bg-slate-800/80', !isAct);
+        b.classList.toggle('text-slate-200', !isAct);
+        b.classList.toggle('border-slate-700', !isAct);
+      });
+
+      renderCategoryPills();
+      renderParts();
+
+      if (scrollToCatalog) {
+        const catalogEl = document.getElementById('catalogo');
+        if (catalogEl) catalogEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    // =========================================================================
+    // 3. RENDERIZAÇÃO DO CATÁLOGO E MANUAIS
+    // =========================================================================
+    function renderCategoryPills() {
+      const container = document.getElementById('category-pills');
+      if (!container) return;
+      const expanded = getExpandedItems();
+      const pills = [
+        { id: 'Todas', label: 'Todas', count: expanded.length },
+        ...CATEGORIES.map(c => ({
+          id: c.id,
+          label: c.id,
+          count: expanded.filter(p => p.category === c.id).length
+        }))
+      ];
+
+      container.innerHTML = pills.map(p => {
+        const active = state.category === p.id;
+        return `
+          <button
+            data-cat="${p.id}"
+            class="cat-pill shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition ${
+              active
+                ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+            }"
+          >
+            <span>${p.label}</span>
+            <span class="px-1.5 py-0.5 rounded-md text-[11px] font-bold ${
+              active ? 'bg-amber-500 text-slate-950' : 'bg-slate-200/80 text-slate-600'
+            }">${p.count}</span>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.cat-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectCategory(btn.dataset.cat, true);
+        });
       });
     }
 
-    // Renderiza a grade de cards individuais
     function renderParts() {
-      const q = normalize(searchQuery.trim());
-      const filtered = PARTS_DATA.filter((item) => {
-        const matchesCat = activeCategory === 'Todas' || item.category === activeCategory;
-        if (!matchesCat) return false;
-        if (!q) return true;
-        return (
-          normalize(item.name).includes(q) ||
-          normalize(item.brand).includes(q) ||
-          normalize(item.category).includes(q)
-        );
+      const grid = document.getElementById('parts-grid');
+      const emptyState = document.getElementById('empty-state');
+      const countEl = document.getElementById('results-count');
+      const resetBtn = document.getElementById('reset-filters-btn');
+      if (!grid) return;
+
+      const expandedItems = getExpandedItems();
+      const query = state.search.trim().toLowerCase();
+      const filtered = expandedItems.filter(item => {
+        const matchCat = state.category === 'Todas' || item.category === state.category;
+        const matchOrig = !state.onlyOriginal || item.original;
+        const matchQuery = !query ||
+          item.name.toLowerCase().includes(query) ||
+          (item.brand || '').toLowerCase().includes(query) ||
+          (item.spec || '').toLowerCase().includes(query) ||
+          item.category.toLowerCase().includes(query);
+        return matchCat && matchOrig && matchQuery;
       });
 
-      const totalLabel = `${PARTS_DATA.length} itens`;
-      totalBadgeEl.textContent = totalLabel;
-      totalBadgeDesktopEl.textContent = totalLabel;
+      countEl.textContent = `Mostrando ${filtered.length} ${filtered.length === 1 ? 'produto' : 'produtos'}`;
+      const hasFilters = state.category !== 'Todas' || state.search.trim() !== '' || state.onlyOriginal;
+      resetBtn.classList.toggle('hidden', !hasFilters);
 
-      sectionHeadingEl.textContent = activeCategory === 'Todas' ? 'Todas as peças' : activeCategory;
-      resultCountEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'produto' : 'produtos'}`;
-
-      partsGridEl.innerHTML = '';
       if (filtered.length === 0) {
-        partsGridEl.classList.add('hidden');
-        emptyStateEl.classList.remove('hidden');
-        emptyStateEl.classList.add('flex');
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
         return;
       }
 
-      emptyStateEl.classList.add('hidden');
-      emptyStateEl.classList.remove('flex');
-      partsGridEl.classList.remove('hidden');
+      emptyState.classList.add('hidden');
 
-      filtered.forEach((part) => {
-        const hasLink = part.link && part.link !== '#';
-        const fallbackImg = `https://placehold.co/600x450/0f172a/f59e0b?text=${encodeURIComponent(part.brand || 'Fluence')}`;
-
-        const card = document.createElement('article');
-        card.className =
-          'group flex flex-col overflow-hidden rounded-2xl border border-slate-800/90 bg-slate-900/70 transition duration-200 hover:-translate-y-0.5 hover:border-amber-500/50 hover:shadow-xl hover:shadow-black/40';
-
-        card.innerHTML = `
-          <div class="relative aspect-[4/3] w-full overflow-hidden bg-white p-3">
-            <img
-              src="${part.image || fallbackImg}"
-              alt="${part.name}"
-              loading="lazy"
-              onerror="this.onerror=null;this.src='${fallbackImg}';"
-              class="h-full w-full object-contain transition duration-300 group-hover:scale-105"
-            />
-            <span class="absolute left-2.5 top-2.5 rounded-lg bg-slate-950/85 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-amber-400 backdrop-blur-sm">
-              ${part.brand || 'Fluence'}
-            </span>
-          </div>
-          <div class="flex flex-1 flex-col p-4">
-            <span class="text-[11px] font-medium text-slate-400">${part.category}</span>
-            <h3 class="mt-1 line-clamp-2 flex-1 text-sm font-semibold leading-snug text-slate-100 group-hover:text-amber-300 transition">
-              ${part.name}
-            </h3>
-            <div class="mt-4">
-              <a
-                href="${hasLink ? part.link : '#'}"
-                ${hasLink ? 'target="_blank" rel="noopener noreferrer"' : ''}
-                class="flex w-full items-center justify-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-bold transition ${
-                  hasLink
-                    ? 'bg-amber-500 text-slate-950 hover:bg-amber-400 shadow-md shadow-amber-500/15'
-                    : 'border border-slate-700 bg-slate-800/80 text-slate-300 hover:bg-slate-800'
-                }"
-              >
-                <span>${hasLink ? 'Ver anúncio' : 'Link pendente'}</span>
-                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
-                </svg>
+      const renderCard = (item) => `
+        <article class="bg-white rounded-2xl border border-slate-200/90 hover:border-amber-400/80 shadow-sm hover:shadow-md transition p-5 flex flex-col justify-between gap-4">
+          <div>
+            ${item.image ? `
+              <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="mb-3 rounded-xl border border-slate-100 bg-slate-50/70 p-2 flex items-center justify-center h-40 overflow-hidden group">
+                <img src="${item.image}" alt="${item.name.replace(/"/g, '&quot;')}" loading="lazy" class="max-h-full w-auto object-contain rounded-lg group-hover:scale-105 transition-transform duration-200" onerror="this.parentElement.style.display='none'" />
               </a>
+            ` : ''}
+            <div class="flex flex-wrap items-center gap-2 mb-2.5">
+              <span class="px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-semibold">
+                ${item.category}
+              </span>
+              ${item.original ? `
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">
+                  <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                  Original Renault
+                </span>
+              ` : ''}
             </div>
+            <h3 class="text-base font-bold text-slate-900 leading-snug">${item.name}</h3>
+            ${item.brand ? `<p class="text-xs font-semibold text-amber-700 mt-1">${item.brand}</p>` : ''}
+            ${item.spec ? `<p class="text-xs text-slate-500 mt-1.5 leading-relaxed">${item.spec}</p>` : ''}
+          </div>
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+            <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition shadow-sm">
+              Ver anúncio
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+            </a>
+            <button data-report-name="${item.name.replace(/"/g, '&quot;')}" class="report-expired-btn text-xs font-medium text-slate-500 hover:text-rose-600 px-2 py-1.5 rounded-lg hover:bg-rose-50 transition">
+              Expirou?
+            </button>
+          </div>
+        </article>
+      `;
+
+      if (state.category === 'Todas') {
+        grid.innerHTML = CATEGORIES.map(cat => {
+          const catItems = filtered.filter(p => p.category === cat.id);
+          if (catItems.length === 0) return '';
+          return `
+            <div class="space-y-4">
+              <div class="flex items-center justify-between gap-3 border-b border-slate-200 pb-2.5">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-7 h-7 rounded-full bg-amber-500 text-slate-950 text-xs font-extrabold flex items-center justify-center shadow-sm">${cat.pin}</span>
+                  <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">${cat.id}</h3>
+                </div>
+                <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">${catItems.length} ${catItems.length === 1 ? 'produto' : 'produtos'}</span>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                ${catItems.map(renderCard).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        grid.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            ${filtered.map(renderCard).join('')}
           </div>
         `;
+      }
 
-        if (!hasLink) {
-          card.querySelector('a').addEventListener('click', (e) => {
-            e.preventDefault();
-            showToast('Envie o link deste produto para ativar o botão!');
-          });
-        }
-
-        partsGridEl.appendChild(card);
+      grid.querySelectorAll('.report-expired-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('expired-part-name').textContent = btn.dataset.reportName;
+          openModal('expired-modal');
+        });
       });
     }
 
-    // Eventos de busca
-    searchInputEl.addEventListener('input', (e) => {
-      searchQuery = e.target.value;
-      clearSearchBtnEl.classList.toggle('hidden', !searchQuery);
-      renderParts();
-    });
+    function renderManuals() {
+      const grid = document.getElementById('manuals-grid');
+      if (!grid) return;
+      grid.innerHTML = MANUALS_DATA.map(m => `
+        <div class="bg-slate-50 rounded-2xl border border-slate-200/90 p-5 flex flex-col justify-between gap-4 hover:border-amber-400/80 transition">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <span class="px-2.5 py-0.5 rounded-lg bg-amber-500/15 text-amber-800 border border-amber-500/30 text-[11px] font-bold">${m.tag}</span>
+              <span class="text-xs text-slate-500 font-medium">${m.pages} · ${m.size}</span>
+            </div>
+            <h3 class="text-base font-bold text-slate-900 leading-snug">${m.title}</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${m.desc}</p>
+          </div>
+          <a href="https://t.me/fluenceclubebrasil" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+            Acessar no Telegram
+            <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+          </a>
+        </div>
+      `).join('');
+    }
 
-    clearSearchBtnEl.addEventListener('click', () => {
-      searchQuery = '';
-      searchInputEl.value = '';
-      clearSearchBtnEl.classList.add('hidden');
-      searchInputEl.focus();
-      renderParts();
-    });
+    // =========================================================================
+    // 4. VISUALIZADOR 3D INTERATIVO (THREE.JS)
+    // =========================================================================
+    function init3DViewer() {
+      const container = document.getElementById('viewer-container');
+      const hotspotsLayer = document.getElementById('hotspots-layer');
+      const legendEl = document.getElementById('hotspot-legend');
+      const tooltip = document.getElementById('hotspot-tooltip');
+      if (!container || typeof THREE === 'undefined') return;
 
-    resetFiltersBtnEl.addEventListener('click', () => {
-      activeCategory = 'Todas';
-      searchQuery = '';
-      searchInputEl.value = '';
-      clearSearchBtnEl.classList.add('hidden');
+      const expanded = getExpandedItems();
+
+      if (legendEl) {
+        legendEl.innerHTML = CATEGORIES.map(cat => `
+          <button
+            data-pin="${cat.pin}"
+            class="legend-btn inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition"
+          >
+            <span class="w-4 h-4 rounded-full bg-amber-500 text-slate-950 text-[10px] font-extrabold flex items-center justify-center">${cat.pin}</span>
+            <span>${cat.short}</span>
+          </button>
+        `).join('');
+
+        legendEl.querySelectorAll('.legend-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const pin = Number(btn.dataset.pin);
+            const cat = CATEGORIES.find(c => c.pin === pin);
+            if (cat) {
+              showHotspotTooltip(cat);
+              selectCategory(cat.id, true);
+            }
+          });
+        });
+      }
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(38, container.clientWidth / container.clientHeight, 0.1, 100);
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      container.insertBefore(renderer.domElement, hotspotsLayer);
+
+      // Iluminação
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.75);
+      scene.add(ambientLight);
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.95);
+      dirLight.position.set(5, 8, 6);
+      scene.add(dirLight);
+      const rimLight = new THREE.DirectionalLight(0xf59e0b, 0.45);
+      rimLight.position.set(-6, 4, -5);
+      scene.add(rimLight);
+
+      // Modelo estilizado Sedan Fluence
+      const carGroup = new THREE.Group();
+      const bodyMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.65, roughness: 0.3 });
+      const glassMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.85, roughness: 0.15 });
+      const wheelMat = new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.8 });
+      const rimMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.8, roughness: 0.25 });
+      const lightMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+      const tailMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+
+      // Chassi inferior
+      const lowerBody = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.55, 1.78), bodyMat);
+      lowerBody.position.y = 0.55;
+      carGroup.add(lowerBody);
+
+      // Capô e porta-malas suavizados
+      const hood = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.48, 1.74), bodyMat);
+      hood.position.set(1.62, 0.56, 0);
+      carGroup.add(hood);
+
+      const trunk = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.52, 1.74), bodyMat);
+      trunk.position.set(-1.75, 0.6, 0);
+      carGroup.add(trunk);
+
+      // Cabine
+      const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.55, 1.54), glassMat);
+      cabin.position.set(-0.15, 1.05, 0);
+      carGroup.add(cabin);
+
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.08, 1.48), bodyMat);
+      roof.position.set(-0.18, 1.33, 0);
+      carGroup.add(roof);
+
+      // Faróis e lanternas
+      [-0.62, 0.62].forEach(z => {
+        const hl = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 0.34), lightMat);
+        hl.position.set(2.22, 0.64, z);
+        carGroup.add(hl);
+
+        const tl = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.16, 0.36), tailMat);
+        tl.position.set(-2.22, 0.68, z);
+        carGroup.add(tl);
+      });
+
+      // Rodas
+      const wheelGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.24, 24);
+      wheelGeo.rotateX(Math.PI / 2);
+      const rimGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.25, 16);
+      rimGeo.rotateX(Math.PI / 2);
+
+      [
+        [1.42, 0.36, 0.88],
+        [1.42, 0.36, -0.88],
+        [-1.42, 0.36, 0.88],
+        [-1.42, 0.36, -0.88]
+      ].forEach(([x, y, z]) => {
+        const tire = new THREE.Mesh(wheelGeo, wheelMat);
+        tire.position.set(x, y, z);
+        carGroup.add(tire);
+        const rim = new THREE.Mesh(rimGeo, rimMat);
+        rim.position.set(x, y, z);
+        carGroup.add(rim);
+      });
+
+      // Grid de piso
+      const gridHelper = new THREE.GridHelper(9, 18, 0x334155, 0x1e293b);
+      scene.add(gridHelper);
+      scene.add(carGroup);
+
+      // Hotspots DOM
+      const hotspotEls = CATEGORIES.map(cat => {
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.className = 'hotspot-pin pointer-events-auto';
+        el.dataset.pin = cat.pin;
+        el.textContent = cat.pin;
+        el.title = cat.id;
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          showHotspotTooltip(cat);
+        });
+        hotspotsLayer.appendChild(el);
+        return { cat, el, vec: new THREE.Vector3(cat.pos3d.x, cat.pos3d.y, cat.pos3d.z) };
+      });
+
+      function showHotspotTooltip(cat) {
+        const count = expanded.filter(p => p.category === cat.id).length;
+        document.getElementById('tooltip-num').textContent = cat.pin;
+        document.getElementById('tooltip-title').textContent = cat.id;
+        document.getElementById('tooltip-desc').textContent = cat.desc;
+        document.getElementById('tooltip-count').textContent = `${count} ${count === 1 ? 'produto' : 'produtos'} nesta categoria`;
+        document.getElementById('tooltip-filter-btn').onclick = () => {
+          selectCategory(cat.id, true);
+        };
+        tooltip.classList.remove('hidden');
+      }
+
+      document.getElementById('tooltip-close').addEventListener('click', () => {
+        tooltip.classList.add('hidden');
+      });
+
+      // Controle de câmera orbital simples
+      let theta = 0.65;
+      let phi = 1.18;
+      const radius = 6.4;
+      let isDragging = false;
+      let prevX = 0;
+      let prevY = 0;
+
+      function updateCamera() {
+        camera.position.x = radius * Math.sin(phi) * Math.cos(theta);
+        camera.position.y = Math.max(0.7, radius * Math.cos(phi));
+        camera.position.z = radius * Math.sin(phi) * Math.sin(theta);
+        camera.lookAt(0, 0.65, 0);
+      }
+      updateCamera();
+
+      container.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('.hotspot-pin') || e.target.closest('#hotspot-tooltip')) return;
+        isDragging = true;
+        prevX = e.clientX;
+        prevY = e.clientY;
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        theta -= (e.clientX - prevX) * 0.008;
+        phi = Math.min(1.42, Math.max(0.55, phi - (e.clientY - prevY) * 0.006));
+        prevX = e.clientX;
+        prevY = e.clientY;
+        updateCamera();
+      });
+      window.addEventListener('pointerup', () => {
+        isDragging = false;
+      });
+
+      document.getElementById('reset-camera-btn').addEventListener('click', () => {
+        theta = 0.65;
+        phi = 1.18;
+        updateCamera();
+      });
+
+      window.addEventListener('resize', () => {
+        if (!container.clientWidth || !container.clientHeight) return;
+        camera.aspect = container.clientWidth / container.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(container.clientWidth, container.clientHeight);
+      });
+
+      function animate() {
+        requestAnimationFrame(animate);
+        if (!isDragging) {
+          theta += 0.0018;
+          updateCamera();
+        }
+        const width = container.clientWidth;
+        const height = container.clientHeight;
+        hotspotEls.forEach(({ el, vec }) => {
+          const projected = vec.clone().project(camera);
+          const x = (projected.x * 0.5 + 0.5) * width;
+          const y = (-projected.y * 0.5 + 0.5) * height;
+          el.style.left = `${x}px`;
+          el.style.top = `${y}px`;
+          el.style.opacity = projected.z < 1 ? '1' : '0';
+        });
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+
+    // =========================================================================
+    // 5. EVENTOS GERAIS E INICIALIZAÇÃO
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
       renderCategoryPills();
       renderParts();
-    });
+      renderManuals();
+      init3DViewer();
 
-    // Inicialização
-    renderCategoryPills();
-    renderParts();
+      const searchInput = document.getElementById('search-input');
+      const clearSearchBtn = document.getElementById('clear-search-btn');
+      const originalToggle = document.getElementById('only-original-toggle');
+
+      searchInput.addEventListener('input', (e) => {
+        state.search = e.target.value;
+        clearSearchBtn.classList.toggle('hidden', !state.search);
+        renderParts();
+      });
+
+      clearSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        state.search = '';
+        clearSearchBtn.classList.add('hidden');
+        renderParts();
+      });
+
+      originalToggle.addEventListener('change', (e) => {
+        state.onlyOriginal = e.target.checked;
+        renderParts();
+      });
+
+      document.getElementById('reset-filters-btn').addEventListener('click', () => {
+        searchInput.value = '';
+        state.search = '';
+        state.onlyOriginal = false;
+        originalToggle.checked = false;
+        clearSearchBtn.classList.add('hidden');
+        selectCategory('Todas', false);
+      });
+
+      document.getElementById('header-search-btn').addEventListener('click', () => {
+        document.getElementById('catalogo').scrollIntoView({ behavior: 'smooth' });
+        setTimeout(() => searchInput.focus(), 350);
+      });
+
+      document.getElementById('open-request-modal').addEventListener('click', () => openModal('request-modal'));
+      document.getElementById('open-request-modal-top').addEventListener('click', () => openModal('request-modal'));
+
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+      });
+
+      document.getElementById('expired-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const partName = document.getElementById('expired-part-name').textContent;
+        const note = document.getElementById('expired-note').value.trim();
+        const text = encodeURIComponent(`Olá! Reportando link expirado no Clube Fluence:\nPeça: ${partName}${note ? `\nObs.: ${note}` : ''}`);
+        window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer');
+        document.getElementById('expired-note').value = '';
+        closeModal('expired-modal');
+        showToast('Redirecionando para o WhatsApp...');
+      });
+
+      document.getElementById('request-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const partName = document.getElementById('req-part-name').value.trim();
+        const details = document.getElementById('req-part-details').value.trim();
+        const text = encodeURIComponent(`Olá! Gostaria de sugerir uma peça para o catálogo do Clube Fluence:\nPeça: ${partName}${details ? `\nDetalhes: ${details}` : ''}`);
+        window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer');
+        document.getElementById('req-part-name').value = '';
+        document.getElementById('req-part-details').value = '';
+        closeModal('request-modal');
+        showToast('Pedido enviado!');
+      });
+    });
   </script>
 </body>
 </html>
