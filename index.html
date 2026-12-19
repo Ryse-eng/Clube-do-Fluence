@@ -280,7 +280,7 @@
       </div>
 
       <!-- Parts Grid -->
-      <div id="parts-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      <div id="parts-grid" class="space-y-10"></div>
 
       <!-- Empty State -->
       <div id="empty-state" class="hidden text-center py-16 px-4 bg-white rounded-2xl border border-slate-200">
@@ -931,7 +931,8 @@
       }
 
       emptyState.classList.add('hidden');
-      grid.innerHTML = filtered.map(part => {
+
+      const renderCard = (part) => {
         const offersCount = (Array.isArray(part.offers) && part.offers.length > 0) ? part.offers.length : 1;
         return `
         <article class="bg-white rounded-2xl border border-slate-200/90 hover:border-amber-400/80 shadow-sm hover:shadow-md transition p-5 flex flex-col justify-between gap-4">
@@ -966,7 +967,36 @@
             </button>
           </div>
         </article>
-      `}).join('');
+      `;
+      };
+
+      // Agrupa os cards por categoria quando estiver em "Todas"
+      if (state.category === 'Todas') {
+        grid.innerHTML = CATEGORIES.map(cat => {
+          const catParts = filtered.filter(p => p.category === cat.id);
+          if (catParts.length === 0) return '';
+          return `
+            <div class="space-y-4">
+              <div class="flex items-center justify-between gap-3 border-b border-slate-200 pb-2.5">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-7 h-7 rounded-full bg-amber-500 text-slate-950 text-xs font-extrabold flex items-center justify-center shadow-sm">${cat.pin}</span>
+                  <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">${cat.id}</h3>
+                </div>
+                <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">${catParts.length} ${catParts.length === 1 ? 'peça' : 'peças'}</span>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                ${catParts.map(renderCard).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        grid.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            ${filtered.map(renderCard).join('')}
+          </div>
+        `;
+      }
 
       grid.querySelectorAll('.open-offers-btn').forEach(btn => {
         btn.addEventListener('click', () => {
