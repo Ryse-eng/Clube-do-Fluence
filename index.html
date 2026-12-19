@@ -50,7 +50,6 @@
       background-color: #f8fafc;
       color: #0f172a;
     }
-    /* Custom scrollbar for horizontal filter pills */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -58,7 +57,6 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
-    /* 3D Viewer Canvas container */
     #viewer-container {
       position: relative;
       width: 100%;
@@ -76,7 +74,6 @@
         height: 440px;
       }
     }
-    /* Hotspot Pin Styling */
     .hotspot-pin {
       position: absolute;
       transform: translate(-50%, -50%);
@@ -125,7 +122,6 @@
   <!-- Header / Navigation -->
   <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 text-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-      <!-- Brand -->
       <a href="#" class="flex items-center gap-3 group shrink-0">
         <div class="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center shadow-sm group-hover:bg-amber-400 transition">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -139,14 +135,12 @@
         </div>
       </a>
 
-      <!-- Quick Nav -->
       <nav class="hidden md:flex items-center gap-1">
         <a href="#modelo-3d" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-200 hover:text-white hover:bg-slate-800 transition">Modelo 3D</a>
         <a href="#catalogo" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-200 hover:text-white hover:bg-slate-800 transition">Catálogo</a>
         <a href="#manuais" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-200 hover:text-white hover:bg-slate-800 transition">Manuais</a>
       </nav>
 
-      <!-- Actions -->
       <div class="flex items-center gap-2">
         <button id="header-search-btn" class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium border border-slate-700 transition">
           <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -273,7 +267,7 @@
 
       <!-- Results Count -->
       <div class="flex items-center justify-between mb-4 text-sm text-slate-600">
-        <span id="results-count">Mostrando 0 peças</span>
+        <span id="results-count">Mostrando 0 produtos</span>
         <button id="reset-filters-btn" class="hidden text-amber-700 hover:text-amber-800 font-semibold text-xs underline underline-offset-2">
           Limpar filtros
         </button>
@@ -357,22 +351,6 @@
           <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">Enviar no WhatsApp</button>
         </div>
       </form>
-    </div>
-  </div>
-
-  <!-- Modal: Category Detail View (Grouped List Style) -->
-  <div id="category-detail-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/65 backdrop-blur-sm">
-    <div class="bg-[#fbfaf6] text-slate-900 rounded-2xl border border-slate-200/90 shadow-2xl w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden">
-      <div class="flex items-center justify-between gap-4 px-5 sm:px-8 py-5 border-b border-slate-200/90 bg-[#fbfaf6] shrink-0">
-        <div>
-          <h3 id="cat-detail-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Categoria</h3>
-          <p id="cat-detail-subtitle" class="text-xs text-slate-500 mt-1">Clique em um item para abrir o anúncio em nova aba.</p>
-        </div>
-        <button data-close-modal="category-detail-modal" class="w-10 h-10 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 flex items-center justify-center transition shadow-sm shrink-0" aria-label="Fechar categoria">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <div id="cat-detail-body" class="overflow-y-auto px-5 sm:px-8 py-2 divide-y divide-slate-200/80 flex-1"></div>
     </div>
   </div>
 
@@ -605,7 +583,7 @@
     ];
 
     // =========================================================================
-    // 2. ESTADO DA APLICAÇÃO
+    // 2. ESTADO E UTILITÁRIOS
     // =========================================================================
     let state = {
       category: 'Todas',
@@ -614,18 +592,127 @@
       activePin: null
     };
 
+    function splitBrandAndVariant(rawBrand) {
+      if (!rawBrand) return { brand: '', variant: '' };
+      const str = String(rawBrand).trim();
+      const parenIdx = str.indexOf('(');
+      if (parenIdx > 0) {
+        return {
+          brand: str.slice(0, parenIdx).trim(),
+          variant: str.slice(parenIdx).replace(/^\(|\)$/g, '').trim()
+        };
+      }
+      const suffixes = [
+        'Lado Esquerdo/Motorista',
+        'Lado Direito/Passageiro',
+        'Lado Esquerdo',
+        'Lado Direito',
+        'Lado direito',
+        'Pré-Catalisador',
+        'Superior',
+        'Inferior',
+        'UNIDADE',
+        'Unidade',
+        'PAR'
+      ];
+      for (const sfx of suffixes) {
+        if (str === sfx) return { brand: '', variant: sfx };
+        if (str.endsWith(' ' + sfx)) {
+          return {
+            brand: str.slice(0, str.length - sfx.length).trim(),
+            variant: sfx
+          };
+        }
+      }
+      return { brand: str, variant: '' };
+    }
+
+    function getExpandedItems() {
+      const expanded = [];
+      PARTS_DATA.forEach(part => {
+        const offers = (Array.isArray(part.offers) && part.offers.length > 0)
+          ? part.offers
+          : [{ brand: part.brand, url: part.url, original: part.original, image: part.image }];
+
+        offers.forEach((offer, idx) => {
+          const { brand: cleanBrand, variant } = splitBrandAndVariant(offer.brand);
+          const displayTitle = variant ? `${part.name} — ${variant}` : part.name;
+          expanded.push({
+            uid: `${part.id}-${idx}`,
+            name: displayTitle,
+            baseName: part.name,
+            category: part.category,
+            brand: cleanBrand || offer.brand || '',
+            spec: part.spec,
+            original: Boolean(offer.original || part.original),
+            url: offer.url || part.url,
+            image: offer.image || part.image || ''
+          });
+        });
+      });
+      return expanded;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-message');
+      if (!toast || !msgEl) return;
+      msgEl.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    function selectCategory(catId, scrollToCatalog = false) {
+      state.category = catId;
+      const catObj = CATEGORIES.find(c => c.id === catId);
+      state.activePin = catObj ? catObj.pin : null;
+
+      document.querySelectorAll('.hotspot-pin').forEach(p => {
+        p.classList.toggle('active', Number(p.dataset.pin) === state.activePin);
+      });
+      document.querySelectorAll('.legend-btn').forEach(b => {
+        const isAct = Number(b.dataset.pin) === state.activePin;
+        b.classList.toggle('bg-amber-500', isAct);
+        b.classList.toggle('text-slate-950', isAct);
+        b.classList.toggle('border-amber-400', isAct);
+        b.classList.toggle('bg-slate-800/80', !isAct);
+        b.classList.toggle('text-slate-200', !isAct);
+        b.classList.toggle('border-slate-700', !isAct);
+      });
+
+      renderCategoryPills();
+      renderParts();
+
+      if (scrollToCatalog) {
+        const catalogEl = document.getElementById('catalogo');
+        if (catalogEl) catalogEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
     // =========================================================================
     // 3. RENDERIZAÇÃO DO CATÁLOGO E MANUAIS
     // =========================================================================
     function renderCategoryPills() {
       const container = document.getElementById('category-pills');
       if (!container) return;
+      const expanded = getExpandedItems();
       const pills = [
-        { id: 'Todas', label: 'Todas', count: PARTS_DATA.length },
+        { id: 'Todas', label: 'Todas', count: expanded.length },
         ...CATEGORIES.map(c => ({
           id: c.id,
           label: c.id,
-          count: PARTS_DATA.filter(p => p.category === c.id).length
+          count: expanded.filter(p => p.category === c.id).length
         }))
       ];
 
@@ -650,44 +737,9 @@
 
       container.querySelectorAll('.cat-pill').forEach(btn => {
         btn.addEventListener('click', () => {
-          const cat = btn.dataset.cat;
-          selectCategory(cat, true);
+          selectCategory(btn.dataset.cat, true);
         });
       });
-    }
-// ... existing code ... -->
-          return offers.map(offer => {
-            const { brand: cleanBrand, variant } = splitBrandAndVariant(offer.brand);
-            return `
-            <div class="flex items-start sm:items-center justify-between gap-4 py-1.5">
-              <a href="${offer.url}" target="_blank" rel="noopener noreferrer" class="group flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm sm:text-[15px] text-slate-900 hover:text-amber-800 transition leading-snug">
-                ${offer.image ? `<img src="${offer.image}" alt="${(cleanBrand || part.name).replace(/"/g, '&quot;')}" class="w-11 h-11 object-contain rounded-lg border border-slate-200 bg-white p-0.5 shrink-0" onerror="this.style.display='none'" />` : ''}
-                ${getBrandBadgeHtml({ brand: cleanBrand, original: Boolean(offer.original) })}
-                <span class="underline underline-offset-4 decoration-slate-400 group-hover:decoration-amber-600 font-medium">${part.name}${variant ? ` — <span class="text-slate-600 font-semibold">${variant}</span>` : ''}</span>
-              </a>
-              <div class="flex items-center gap-3 shrink-0 pt-0.5 sm:pt-0">
-                <a href="${offer.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition shadow-sm" title="Abrir anúncio">
-                  Abrir
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 17L17 7M7 7h10v10"/></svg>
-                </a>
-                <button type="button" data-detail-report="${part.name.replace(/"/g, '&quot;')} (${(offer.brand || 'Anúncio').replace(/"/g, '&quot;')})" class="cat-detail-expired-btn text-xs sm:text-[13px] font-medium text-slate-600 hover:text-rose-600 underline underline-offset-4 decoration-slate-300 hover:decoration-rose-500 transition">
-                  Expirou?
-                </button>
-              </div>
-            </div>
-          `;
-          }).join('')}
-        </div>
-      `;
-
-      bodyEl.querySelectorAll('.cat-detail-expired-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.getElementById('expired-part-name').textContent = btn.dataset.detailReport;
-          openModal('expired-modal');
-        });
-      });
-
-      openModal('category-detail-modal');
     }
 
     function renderParts() {
@@ -695,31 +747,9 @@
       const emptyState = document.getElementById('empty-state');
       const countEl = document.getElementById('results-count');
       const resetBtn = document.getElementById('reset-filters-btn');
+      if (!grid) return;
 
-      // Expande cada oferta/marca em um card individual para exibir a imagem de cada produto
-      const expandedItems = [];
-      PARTS_DATA.forEach(part => {
-        const offers = (Array.isArray(part.offers) && part.offers.length > 0)
-          ? part.offers
-          : [{ brand: part.brand, url: part.url, original: part.original, image: part.image }];
-
-        offers.forEach((offer, idx) => {
-          const { brand: cleanBrand, variant } = splitBrandAndVariant(offer.brand);
-          const displayTitle = variant ? `${part.name} — ${variant}` : part.name;
-          expandedItems.push({
-            uid: `${part.id}-${idx}`,
-            name: displayTitle,
-            baseName: part.name,
-            category: part.category,
-            brand: cleanBrand || offer.brand || '',
-            spec: part.spec,
-            original: Boolean(offer.original || part.original),
-            url: offer.url || part.url,
-            image: offer.image || part.image || ''
-          });
-        });
-      });
-
+      const expandedItems = getExpandedItems();
       const query = state.search.trim().toLowerCase();
       const filtered = expandedItems.filter(item => {
         const matchCat = state.category === 'Todas' || item.category === state.category;
@@ -779,7 +809,6 @@
         </article>
       `;
 
-      // Agrupa os cards por categoria quando estiver em "Todas"
       if (state.category === 'Todas') {
         grid.innerHTML = CATEGORIES.map(cat => {
           const catItems = filtered.filter(p => p.category === cat.id);
@@ -814,10 +843,323 @@
         });
       });
     }
-// ... existing code ... -->
-      document.getElementById('tooltip-filter-btn').onclick = () => {
-        selectCategory(cat.id, true);
-      };
-      tooltip.classList.remove('hidden');
+
+    function renderManuals() {
+      const grid = document.getElementById('manuals-grid');
+      if (!grid) return;
+      grid.innerHTML = MANUALS_DATA.map(m => `
+        <div class="bg-slate-50 rounded-2xl border border-slate-200/90 p-5 flex flex-col justify-between gap-4 hover:border-amber-400/80 transition">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <span class="px-2.5 py-0.5 rounded-lg bg-amber-500/15 text-amber-800 border border-amber-500/30 text-[11px] font-bold">${m.tag}</span>
+              <span class="text-xs text-slate-500 font-medium">${m.pages} · ${m.size}</span>
+            </div>
+            <h3 class="text-base font-bold text-slate-900 leading-snug">${m.title}</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${m.desc}</p>
+          </div>
+          <a href="https://t.me/fluenceclubebrasil" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+            Acessar no Telegram
+            <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+          </a>
+        </div>
+      `).join('');
     }
-// ... existing code ... -->
+
+    // =========================================================================
+    // 4. VISUALIZADOR 3D INTERATIVO (THREE.JS)
+    // =========================================================================
+    function init3DViewer() {
+      const container = document.getElementById('viewer-container');
+      const hotspotsLayer = document.getElementById('hotspots-layer');
+      const legendEl = document.getElementById('hotspot-legend');
+      const tooltip = document.getElementById('hotspot-tooltip');
+      if (!container || typeof THREE === 'undefined') return;
+
+      const expanded = getExpandedItems();
+
+      if (legendEl) {
+        legendEl.innerHTML = CATEGORIES.map(cat => `
+          <button
+            data-pin="${cat.pin}"
+            class="legend-btn inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition"
+          >
+            <span class="w-4 h-4 rounded-full bg-amber-500 text-slate-950 text-[10px] font-extrabold flex items-center justify-center">${cat.pin}</span>
+            <span>${cat.short}</span>
+          </button>
+        `).join('');
+
+        legendEl.querySelectorAll('.legend-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const pin = Number(btn.dataset.pin);
+            const cat = CATEGORIES.find(c => c.pin === pin);
+            if (cat) {
+              showHotspotTooltip(cat);
+              selectCategory(cat.id, true);
+            }
+          });
+        });
+      }
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(38, container.clientWidth / container.clientHeight, 0.1, 100);
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      container.insertBefore(renderer.domElement, hotspotsLayer);
+
+      // Iluminação
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.75);
+      scene.add(ambientLight);
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.95);
+      dirLight.position.set(5, 8, 6);
+      scene.add(dirLight);
+      const rimLight = new THREE.DirectionalLight(0xf59e0b, 0.45);
+      rimLight.position.set(-6, 4, -5);
+      scene.add(rimLight);
+
+      // Modelo estilizado Sedan Fluence
+      const carGroup = new THREE.Group();
+      const bodyMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.65, roughness: 0.3 });
+      const glassMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.85, roughness: 0.15 });
+      const wheelMat = new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.8 });
+      const rimMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.8, roughness: 0.25 });
+      const lightMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+      const tailMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+
+      // Chassi inferior
+      const lowerBody = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.55, 1.78), bodyMat);
+      lowerBody.position.y = 0.55;
+      carGroup.add(lowerBody);
+
+      // Capô e porta-malas suavizados
+      const hood = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.48, 1.74), bodyMat);
+      hood.position.set(1.62, 0.56, 0);
+      carGroup.add(hood);
+
+      const trunk = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.52, 1.74), bodyMat);
+      trunk.position.set(-1.75, 0.6, 0);
+      carGroup.add(trunk);
+
+      // Cabine
+      const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.55, 1.54), glassMat);
+      cabin.position.set(-0.15, 1.05, 0);
+      carGroup.add(cabin);
+
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.08, 1.48), bodyMat);
+      roof.position.set(-0.18, 1.33, 0);
+      carGroup.add(roof);
+
+      // Faróis e lanternas
+      [-0.62, 0.62].forEach(z => {
+        const hl = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 0.34), lightMat);
+        hl.position.set(2.22, 0.64, z);
+        carGroup.add(hl);
+
+        const tl = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.16, 0.36), tailMat);
+        tl.position.set(-2.22, 0.68, z);
+        carGroup.add(tl);
+      });
+
+      // Rodas
+      const wheelGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.24, 24);
+      wheelGeo.rotateX(Math.PI / 2);
+      const rimGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.25, 16);
+      rimGeo.rotateX(Math.PI / 2);
+
+      [
+        [1.42, 0.36, 0.88],
+        [1.42, 0.36, -0.88],
+        [-1.42, 0.36, 0.88],
+        [-1.42, 0.36, -0.88]
+      ].forEach(([x, y, z]) => {
+        const tire = new THREE.Mesh(wheelGeo, wheelMat);
+        tire.position.set(x, y, z);
+        carGroup.add(tire);
+        const rim = new THREE.Mesh(rimGeo, rimMat);
+        rim.position.set(x, y, z);
+        carGroup.add(rim);
+      });
+
+      // Grid de piso
+      const gridHelper = new THREE.GridHelper(9, 18, 0x334155, 0x1e293b);
+      scene.add(gridHelper);
+      scene.add(carGroup);
+
+      // Hotspots DOM
+      const hotspotEls = CATEGORIES.map(cat => {
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.className = 'hotspot-pin pointer-events-auto';
+        el.dataset.pin = cat.pin;
+        el.textContent = cat.pin;
+        el.title = cat.id;
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          showHotspotTooltip(cat);
+        });
+        hotspotsLayer.appendChild(el);
+        return { cat, el, vec: new THREE.Vector3(cat.pos3d.x, cat.pos3d.y, cat.pos3d.z) };
+      });
+
+      function showHotspotTooltip(cat) {
+        const count = expanded.filter(p => p.category === cat.id).length;
+        document.getElementById('tooltip-num').textContent = cat.pin;
+        document.getElementById('tooltip-title').textContent = cat.id;
+        document.getElementById('tooltip-desc').textContent = cat.desc;
+        document.getElementById('tooltip-count').textContent = `${count} ${count === 1 ? 'produto' : 'produtos'} nesta categoria`;
+        document.getElementById('tooltip-filter-btn').onclick = () => {
+          selectCategory(cat.id, true);
+        };
+        tooltip.classList.remove('hidden');
+      }
+
+      document.getElementById('tooltip-close').addEventListener('click', () => {
+        tooltip.classList.add('hidden');
+      });
+
+      // Controle de câmera orbital simples
+      let theta = 0.65;
+      let phi = 1.18;
+      const radius = 6.4;
+      let isDragging = false;
+      let prevX = 0;
+      let prevY = 0;
+
+      function updateCamera() {
+        camera.position.x = radius * Math.sin(phi) * Math.cos(theta);
+        camera.position.y = Math.max(0.7, radius * Math.cos(phi));
+        camera.position.z = radius * Math.sin(phi) * Math.sin(theta);
+        camera.lookAt(0, 0.65, 0);
+      }
+      updateCamera();
+
+      container.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('.hotspot-pin') || e.target.closest('#hotspot-tooltip')) return;
+        isDragging = true;
+        prevX = e.clientX;
+        prevY = e.clientY;
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        theta -= (e.clientX - prevX) * 0.008;
+        phi = Math.min(1.42, Math.max(0.55, phi - (e.clientY - prevY) * 0.006));
+        prevX = e.clientX;
+        prevY = e.clientY;
+        updateCamera();
+      });
+      window.addEventListener('pointerup', () => {
+        isDragging = false;
+      });
+
+      document.getElementById('reset-camera-btn').addEventListener('click', () => {
+        theta = 0.65;
+        phi = 1.18;
+        updateCamera();
+      });
+
+      window.addEventListener('resize', () => {
+        if (!container.clientWidth || !container.clientHeight) return;
+        camera.aspect = container.clientWidth / container.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(container.clientWidth, container.clientHeight);
+      });
+
+      function animate() {
+        requestAnimationFrame(animate);
+        if (!isDragging) {
+          theta += 0.0018;
+          updateCamera();
+        }
+        const width = container.clientWidth;
+        const height = container.clientHeight;
+        hotspotEls.forEach(({ el, vec }) => {
+          const projected = vec.clone().project(camera);
+          const x = (projected.x * 0.5 + 0.5) * width;
+          const y = (-projected.y * 0.5 + 0.5) * height;
+          el.style.left = `${x}px`;
+          el.style.top = `${y}px`;
+          el.style.opacity = projected.z < 1 ? '1' : '0';
+        });
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+
+    // =========================================================================
+    // 5. EVENTOS GERAIS E INICIALIZAÇÃO
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCategoryPills();
+      renderParts();
+      renderManuals();
+      init3DViewer();
+
+      const searchInput = document.getElementById('search-input');
+      const clearSearchBtn = document.getElementById('clear-search-btn');
+      const originalToggle = document.getElementById('only-original-toggle');
+
+      searchInput.addEventListener('input', (e) => {
+        state.search = e.target.value;
+        clearSearchBtn.classList.toggle('hidden', !state.search);
+        renderParts();
+      });
+
+      clearSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        state.search = '';
+        clearSearchBtn.classList.add('hidden');
+        renderParts();
+      });
+
+      originalToggle.addEventListener('change', (e) => {
+        state.onlyOriginal = e.target.checked;
+        renderParts();
+      });
+
+      document.getElementById('reset-filters-btn').addEventListener('click', () => {
+        searchInput.value = '';
+        state.search = '';
+        state.onlyOriginal = false;
+        originalToggle.checked = false;
+        clearSearchBtn.classList.add('hidden');
+        selectCategory('Todas', false);
+      });
+
+      document.getElementById('header-search-btn').addEventListener('click', () => {
+        document.getElementById('catalogo').scrollIntoView({ behavior: 'smooth' });
+        setTimeout(() => searchInput.focus(), 350);
+      });
+
+      document.getElementById('open-request-modal').addEventListener('click', () => openModal('request-modal'));
+      document.getElementById('open-request-modal-top').addEventListener('click', () => openModal('request-modal'));
+
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+      });
+
+      document.getElementById('expired-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const partName = document.getElementById('expired-part-name').textContent;
+        const note = document.getElementById('expired-note').value.trim();
+        const text = encodeURIComponent(`Olá! Reportando link expirado no Clube Fluence:\nPeça: ${partName}${note ? `\nObs.: ${note}` : ''}`);
+        window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer');
+        document.getElementById('expired-note').value = '';
+        closeModal('expired-modal');
+        showToast('Redirecionando para o WhatsApp...');
+      });
+
+      document.getElementById('request-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const partName = document.getElementById('req-part-name').value.trim();
+        const details = document.getElementById('req-part-details').value.trim();
+        const text = encodeURIComponent(`Olá! Gostaria de sugerir uma peça para o catálogo do Clube Fluence:\nPeça: ${partName}${details ? `\nDetalhes: ${details}` : ''}`);
+        window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer');
+        document.getElementById('req-part-name').value = '';
+        document.getElementById('req-part-details').value = '';
+        closeModal('request-modal');
+        showToast('Pedido enviado!');
+      });
+    });
+  </script>
+</body>
+</html>
