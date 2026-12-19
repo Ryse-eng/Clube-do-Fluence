@@ -652,226 +652,14 @@
         btn.addEventListener('click', () => {
           const cat = btn.dataset.cat;
           selectCategory(cat, true);
-          if (cat !== 'Todas') {
-            openCategoryDetailModal(cat);
-          }
         });
       });
     }
-
-    function splitBrandAndVariant(rawBrand) {
-      const text = (rawBrand || '').trim();
-      if (!text) return { brand: '', variant: '' };
-
-      // Separa o nome da marca de variações como PAR, UNIDADE, Lado Esquerdo, etc.
-      const patterns = [
-        /^(Renault Original)\s+(.+)$/i,
-        /^(TRW)\s+(.+)$/i,
-        /^(FREMAX)\s+(.+)$/i,
-        /^(ShockBRAS)\s+(.+)$/i,
-        /^(BRH PARTS)\s+(.+)$/i,
-        /^(MTE)\s+(.+)$/i,
-        /^(Mahle)\s+(.+)$/i,
-        /^(Ymax)\s+\((.+)\)$/i,
-        /^(TNT Auto Parts)\s+\((.+)\)$/i,
-        /^(Fiat)\s+(.+)$/i,
-        /^(DawnKnight|DawnKnigh)\s+(.+)$/i,
-        /^(Higoogoo)\s+(.+)$/i,
-        /^(Motul)\s+(Alternativa\s+\d+)$/i
-      ];
-
-      for (const re of patterns) {
-        const m = text.match(re);
-        if (m) {
-          return { brand: m[1].trim(), variant: m[2].trim() };
-        }
-      }
-
-      // Itens que são apenas posição/lado (ex.: Retrovisor, Soleira) ficam sem selo de marca
-      if (/^(Lado |Porta-Malas|Parachoque)/i.test(text)) {
-        return { brand: '', variant: text };
-      }
-
-      return { brand: text, variant: '' };
-    }
-
-    function getBrandBadgeHtml(part) {
-      const { brand: raw } = splitBrandAndVariant(part.brand);
-      const b = raw.toLowerCase();
-
-      if (part.original || b.includes('original renault') || b.includes('renault original')) {
-        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-[#fff8dc] text-[#111827] text-[11px] font-bold border border-[#f59e0b]/50 whitespace-nowrap align-middle shadow-sm"><svg class="w-3.5 h-3.5 shrink-0 text-[#0f172a]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 2L5 12l7 10 7-10L12 2z"/><path d="M12 7v10"/></svg><span>${raw || 'Original Renault'}</span></span>`;
-      }
-      if (!b) return '';
-
-      // Identidade visual das principais marcas automotivas (inline SVG leve e sem falhas de carregamento)
-      const brandStyles = [
-        { match: 'bosch', bg: '#eff6ff', border: '#bfdbfe', text: '#dc2626', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" stroke="#1e3a8a" stroke-width="2"/><path d="M9 8v8M15 8v8M9 12h6" stroke="#1e3a8a" stroke-width="2" stroke-linecap="round"/></svg>` },
-        { match: 'cofap', bg: '#fffbeb', border: '#fcd34d', text: '#92400e', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="3" fill="#f59e0b"/><path d="M6 12h12" stroke="#111827" stroke-width="2.4" stroke-linecap="round"/></svg>` },
-        { match: 'kyb', bg: '#fef2f2', border: '#fecaca', text: '#b91c1c', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><rect x="2" y="4" width="20" height="16" rx="3" fill="#dc2626"/><text x="12" y="15.5" font-size="8.5" font-weight="900" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif">KYB</text></svg>` },
-        { match: 'nakata', bg: '#eff6ff', border: '#93c5fd', text: '#1e3a8a', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#1d4ed8"/><text x="12" y="15.5" font-size="11" font-weight="900" text-anchor="middle" fill="#facc15" font-family="Inter,sans-serif">N</text></svg>` },
-        { match: 'ngk', bg: '#fef2f2', border: '#fca5a5', text: '#991b1b', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6l8-4z" fill="#dc2626"/><text x="12" y="15" font-size="7" font-weight="900" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif">NGK</text></svg>` },
-        { match: 'mahle', bg: '#eff6ff', border: '#bfdbfe', text: '#1e3a8a', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2" fill="#1e3a8a"/><path d="M6 16V8l6 5 6-5v8" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/></svg>` },
-        { match: 'trw', bg: '#fef2f2', border: '#fecaca', text: '#b91c1c', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="3" fill="#ef4444"/><text x="12" y="15" font-size="7.2" font-weight="900" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif">TRW</text></svg>` },
-        { match: 'valeo', bg: '#f0fdf4', border: '#86efac', text: '#166534', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" fill="#16a34a"/><path d="M7.5 8.5L12 16l4.5-7.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>` },
-        { match: 'skf', bg: '#eff6ff', border: '#93c5fd', text: '#1d4ed8', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2" fill="#2563eb"/><text x="12" y="15" font-size="8" font-weight="900" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif">SKF</text></svg>` },
-        { match: 'monroe', bg: '#fefce8', border: '#fde047', text: '#1e3a8a', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" fill="#eab308"/><text x="12" y="16" font-size="11" font-weight="900" text-anchor="middle" fill="#1e3a8a" font-family="Inter,sans-serif">M</text></svg>` },
-        { match: 'fremax', bg: '#f8fafc', border: '#cbd5e1', text: '#0f172a', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#dc2626" stroke-width="2.5"/><circle cx="12" cy="12" r="3" fill="#0f172a"/></svg>` },
-        { match: 'motul', bg: '#fef2f2', border: '#fca5a5', text: '#991b1b', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2" fill="#dc2626"/><path d="M5 12h14" stroke="#ffffff" stroke-width="2"/></svg>` },
-        { match: 'elf', bg: '#eff6ff', border: '#93c5fd', text: '#1d4ed8', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#1d4ed8"/><path d="M7 12h10" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/></svg>` },
-        { match: 'castrol', bg: '#f0fdf4', border: '#86efac', text: '#166534', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#16a34a"/><circle cx="12" cy="12" r="4.5" fill="#dc2626"/><circle cx="12" cy="12" r="2" fill="#ffffff"/></svg>` },
-        { match: 'paraflu', bg: '#fdf2f8', border: '#f9a8d4', text: '#9d174d', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><path d="M12 3C9 8 6 11 6 14.5a6 6 0 0012 0C18 11 15 8 12 3z" fill="#db2777"/></svg>` },
-        { match: 'sabó', bg: '#fffbeb', border: '#fcd34d', text: '#92400e', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#f59e0b"/><path d="M8 12l3 3 5-6" stroke="#111827" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>` },
-        { match: 'denso', bg: '#fef2f2', border: '#fecaca', text: '#b91c1c', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#dc2626"/><text x="12" y="16" font-size="11" font-weight="900" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif">D</text></svg>` },
-        { match: 'heliar', bg: '#eff6ff', border: '#93c5fd', text: '#1e3a8a', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" fill="#2563eb"/></svg>` },
-        { match: 'acdelco', bg: '#eff6ff', border: '#93c5fd', text: '#1e40af', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2" fill="#1e40af"/><path d="M6 15l3-6 3 6M15 9v6h3" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/></svg>` },
-        { match: 'wega', bg: '#f0f9ff', border: '#7dd3fc', text: '#0369a1', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#0284c7"/><text x="12" y="16" font-size="10.5" font-weight="900" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif">W</text></svg>` },
-        { match: 'mann', bg: '#fefce8', border: '#fde047', text: '#166534', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2" fill="#15803d"/><rect x="2" y="13" width="20" height="6" rx="1" fill="#eab308"/></svg>` },
-        { match: 'sampel', bg: '#fef2f2', border: '#fca5a5', text: '#991b1b', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#dc2626"/><text x="12" y="16" font-size="11" font-weight="900" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif">S</text></svg>` },
-        { match: 'viemar', bg: '#f8fafc', border: '#cbd5e1', text: '#0f172a', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#0f172a"/><text x="12" y="16" font-size="11" font-weight="900" text-anchor="middle" fill="#f59e0b" font-family="Inter,sans-serif">V</text></svg>` },
-        { match: 'ymax', bg: '#f0f9ff', border: '#bae6fd', text: '#0c4a6e', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#0284c7"/><text x="12" y="16" font-size="11" font-weight="900" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif">Y</text></svg>` },
-        { match: 'tnt', bg: '#fff7ed', border: '#fdba74', text: '#9a3412', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2" fill="#ea580c"/><text x="12" y="15" font-size="7.5" font-weight="900" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif">TNT</text></svg>` },
-        { match: 'allen', bg: '#fef2f2', border: '#fca5a5', text: '#b91c1c', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#dc2626"/><path d="M5.5 16.5L13 8.5h3v9h-2.6v-5.3L8.2 16.5H5.5z" fill="#ffffff"/></svg>` },
-        { match: 'zm', bg: '#fef2f2', border: '#fecaca', text: '#991b1b', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2" fill="#dc2626"/><text x="12" y="15" font-size="8" font-weight="900" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif">ZM</text></svg>` },
-        { match: 'snr', bg: '#eff6ff', border: '#93c5fd', text: '#1e3a8a', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2" fill="#1e3a8a"/><text x="12" y="15" font-size="7.2" font-weight="900" text-anchor="middle" fill="#facc15" font-family="Inter,sans-serif">SNR</text></svg>` },
-        { match: 'syl', bg: '#fff7ed', border: '#fdba74', text: '#9a3412', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2" fill="#ea580c"/><text x="12" y="15" font-size="7.5" font-weight="900" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif">SYL</text></svg>` },
-        { match: 'ate', bg: '#eff6ff', border: '#93c5fd', text: '#1e40af', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" fill="#1d4ed8"/><text x="12" y="15" font-size="7.2" font-weight="900" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif">ATE</text></svg>` },
-        { match: 'tirreno', bg: '#f0f9ff', border: '#7dd3fc', text: '#0369a1', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#0284c7"/><text x="12" y="16" font-size="11" font-weight="900" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif">T</text></svg>` },
-        { match: 'green parts', bg: '#f0fdf4', border: '#86efac', text: '#166534', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#16a34a"/><path d="M8 14c1.5-4 5-6 8-6-1 3-3 6-8 6z" fill="#ffffff"/></svg>` },
-        { match: 'fiat', bg: '#fef2f2', border: '#fca5a5', text: '#991b1b', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="4" fill="#991b1b" stroke="#cbd5e1" stroke-width="1.5"/><text x="12" y="15" font-size="6.8" font-weight="900" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif">FIAT</text></svg>` },
-        { match: 'shockbras', bg: '#fefce8', border: '#fde047', text: '#854d0e', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#eab308"/><path d="M13 3L7 13h5l-1 8 6-10h-5l1-8z" fill="#0f172a"/></svg>` },
-        { match: 'brh', bg: '#f8fafc', border: '#cbd5e1', text: '#0f172a', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2" fill="#0f172a"/><text x="12" y="15" font-size="6.8" font-weight="900" text-anchor="middle" fill="#f59e0b" font-family="Inter,sans-serif">BRH</text></svg>` },
-        { match: 'renotech', bg: '#f0fdf4', border: '#86efac', text: '#166534', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#15803d"/><text x="12" y="15.5" font-size="10.5" font-weight="900" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif">R</text></svg>` },
-        { match: 'mte', bg: '#fef2f2', border: '#fecaca', text: '#991b1b', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2" fill="#b91c1c"/><text x="12" y="15" font-size="7" font-weight="900" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif">MTE</text></svg>` },
-        { match: 'lubrax', bg: '#f0fdf4', border: '#86efac', text: '#166534', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#16a34a"/><path d="M8 15l4-7 4 7H8z" fill="#facc15"/></svg>` },
-        { match: 'mobil', bg: '#eff6ff', border: '#93c5fd', text: '#1e3a8a', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#1e40af"/><text x="12" y="16" font-size="11" font-weight="900" text-anchor="middle" fill="#ef4444" font-family="Inter,sans-serif">M</text></svg>` },
-        { match: 'takao', bg: '#fef2f2', border: '#fca5a5', text: '#991b1b', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2" fill="#dc2626"/><text x="12" y="15" font-size="9.5" font-weight="900" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif">T</text></svg>` },
-        { match: 'royce', bg: '#f8fafc', border: '#cbd5e1', text: '#0f172a', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#1e293b"/><text x="12" y="15.5" font-size="8" font-weight="900" text-anchor="middle" fill="#38bdf8" font-family="Inter,sans-serif">RC</text></svg>` },
-        { match: 'quartz', bg: '#fef2f2', border: '#fecaca', text: '#b91c1c', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#ef4444"/><text x="12" y="16" font-size="11" font-weight="900" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif">Q</text></svg>` },
-        { match: 'inflow', bg: '#f0f9ff', border: '#7dd3fc', text: '#0369a1', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><path d="M4 12h12m0 0l-4-4m4 4l-4 4" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>` },
-        { match: 'pioneiro', bg: '#fefce8', border: '#fde047', text: '#854d0e', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#eab308"/><text x="12" y="16" font-size="11" font-weight="900" text-anchor="middle" fill="#0f172a" font-family="Inter,sans-serif">P</text></svg>` },
-        { match: 'dawnknigh', bg: '#f8fafc', border: '#cbd5e1', text: '#0f172a', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#0f172a"/><text x="12" y="15" font-size="7.5" font-weight="900" text-anchor="middle" fill="#38bdf8" font-family="Inter,sans-serif">DK</text></svg>` },
-        { match: 'asx', bg: '#f0f9ff', border: '#bae6fd', text: '#0369a1', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2" fill="#0284c7"/><text x="12" y="15" font-size="7.2" font-weight="900" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif">ASX</text></svg>` },
-        { match: 'higoogoo', bg: '#f5f3ff', border: '#ddd6fe', text: '#5b21b6', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#7c3aed"/><text x="12" y="15.5" font-size="8.5" font-weight="900" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif">HG</text></svg>` },
-        { match: 'relm', bg: '#f8fafc', border: '#cbd5e1', text: '#0f172a', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2" fill="#0f172a"/><path d="M7 15V9m5 6V7m5 8v-4" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/></svg>` },
-        { match: 'ophera', bg: '#fefce8', border: '#fde047', text: '#854d0e', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#0f172a"/><circle cx="12" cy="12" r="4.5" stroke="#eab308" stroke-width="2.2"/></svg>` },
-        { match: 'soaudio', bg: '#eff6ff', border: '#93c5fd', text: '#1e3a8a', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2" fill="#1d4ed8"/><text x="12" y="15" font-size="8" font-weight="900" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif">SA</text></svg>` },
-        { match: 'aks', bg: '#f8fafc', border: '#cbd5e1', text: '#334155', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2" fill="#334155"/><text x="12" y="15" font-size="7" font-weight="900" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif">AKS</text></svg>` },
-        { match: 'faaftech', bg: '#fef2f2', border: '#fca5a5', text: '#991b1b', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#dc2626"/><text x="12" y="15.5" font-size="9" font-weight="900" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif">FT</text></svg>` },
-        { match: '3d', bg: '#eef2ff', border: '#c7d2fe', text: '#3730a3', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" stroke="#4338ca" stroke-width="2" stroke-linejoin="round"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5" stroke="#4338ca" stroke-width="1.8"/></svg>` },
-        { match: 'cinoy', bg: '#f0fdf4', border: '#86efac', text: '#166534', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#16a34a"/><text x="12" y="16" font-size="11" font-weight="900" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif">C</text></svg>` },
-        { match: 'expamp', bg: '#f0f9ff', border: '#7dd3fc', text: '#0c4a6e', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#0284c7" stroke-width="2.5"/><circle cx="12" cy="12" r="4" fill="#38bdf8"/></svg>` },
-        { match: 'vonixx', bg: '#fff7ed', border: '#fdba74', text: '#9a3412', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" fill="#111827"/><text x="12" y="16" font-size="11" font-weight="900" text-anchor="middle" fill="#f97316" font-family="Inter,sans-serif">V</text></svg>` },
-        { match: 'mobensani', bg: '#eff6ff', border: '#93c5fd', text: '#1e3a8a', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" fill="#1d4ed8"/><text x="12" y="16" font-size="10.5" font-weight="900" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif">M</text></svg>` },
-        { match: 'pippan', bg: '#f8fafc', border: '#cbd5e1', text: '#0f172a', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="3" fill="#0f172a"/><text x="12" y="15.5" font-size="9.5" font-weight="900" text-anchor="middle" fill="#f59e0b" font-family="Inter,sans-serif">PP</text></svg>` },
-        { match: 'ds', bg: '#fef2f2', border: '#fecaca', text: '#991b1b', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2" fill="#dc2626"/><text x="12" y="15.5" font-size="9.5" font-weight="900" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif">DS</text></svg>` },
-        { match: 'grud', bg: '#fefce8', border: '#fde047', text: '#854d0e', icon: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" fill="#111827"/><text x="12" y="16" font-size="11" font-weight="900" text-anchor="middle" fill="#facc15" font-family="Inter,sans-serif">G</text></svg>` }
-      ];
-
-      const matched = brandStyles.find(s => b.includes(s.match));
-      if (matched) {
-        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded border text-[11px] font-bold whitespace-nowrap align-middle shadow-sm" style="background:${matched.bg};border-color:${matched.border};color:${matched.text};">${matched.icon}<span>${raw}</span></span>`;
-      }
-
-      return `<span class="inline-flex items-center px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-bold whitespace-nowrap align-middle">${raw}</span>`;
-    }
-
-    function openCategoryDetailModal(catName) {
-      const titleEl = document.getElementById('cat-detail-title');
-      const subtitleEl = document.getElementById('cat-detail-subtitle');
-      const bodyEl = document.getElementById('cat-detail-body');
-      const parts = PARTS_DATA.filter(p => p.category === catName);
-
-      titleEl.textContent = catName;
-      subtitleEl.textContent = `${parts.length} ${parts.length === 1 ? 'item' : 'itens'} · Clique para abrir o anúncio em nova aba.`;
-
-      if (parts.length === 0) {
-        bodyEl.innerHTML = `<div class="py-12 text-center text-sm text-slate-500">Nenhuma peça cadastrada nesta categoria ainda.</div>`;
-        openModal('category-detail-modal');
-        return;
-      }
-
-      const groupsMap = new Map();
-      parts.forEach(part => {
-        const gTitle = (part.subcategory && part.subcategory.trim()) ? part.subcategory.trim() : part.name;
-        if (!groupsMap.has(gTitle)) groupsMap.set(gTitle, []);
-        groupsMap.get(gTitle).push(part);
-      });
-
-      let html = '';
-      groupsMap.forEach((items, groupName) => {
-        const rowsHtml = items.map(part => {
-          const offers = (Array.isArray(part.offers) && part.offers.length > 0)
-            ? part.offers
-            : [{ brand: part.brand, url: part.url, original: part.original }];
-
+// ... existing code ... -->
           return offers.map(offer => {
             const { brand: cleanBrand, variant } = splitBrandAndVariant(offer.brand);
             return `
             <div class="flex items-start sm:items-center justify-between gap-4 py-1.5">
-              <a href="${offer.url}" target="_blank" rel="noopener noreferrer" class="group flex flex-wrap items-center gap-x-2 gap-y-1 text-sm sm:text-[15px] text-slate-900 hover:text-amber-800 transition leading-snug">
-                ${getBrandBadgeHtml({ brand: cleanBrand, original: Boolean(offer.original) })}
-                <span class="underline underline-offset-4 decoration-slate-400 group-hover:decoration-amber-600 font-medium">${part.name}${variant ? ` — <span class="text-slate-600 font-semibold">${variant}</span>` : ''}</span>
-              </a>
-              <div class="flex items-center gap-3 shrink-0 pt-0.5 sm:pt-0">
-                <a href="${offer.url}" target="_blank" rel="noopener noreferrer" class="text-slate-600 hover:text-slate-900 transition" title="Abrir anúncio">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 17L17 7M7 7h10v10"/></svg>
-                </a>
-                <button type="button" data-detail-report="${part.name.replace(/"/g, '&quot;')}" class="cat-detail-expired-btn text-xs sm:text-[13px] font-medium text-slate-600 hover:text-rose-600 underline underline-offset-4 decoration-slate-300 hover:decoration-rose-500 transition">
-                  Expirou?
-                </button>
-              </div>
-            </div>
-          `;
-          }).join('');
-        }).join('');
-
-        html += `
-          <div class="py-5 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 items-start">
-            <div class="md:col-span-4 font-bold text-slate-900 text-sm sm:text-[15px] leading-snug md:pt-1.5">
-              ${groupName}
-            </div>
-            <div class="md:col-span-8 space-y-2.5">
-              ${rowsHtml}
-            </div>
-          </div>
-        `;
-      });
-
-      bodyEl.innerHTML = html;
-
-      bodyEl.querySelectorAll('.cat-detail-expired-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.getElementById('expired-part-name').textContent = btn.dataset.detailReport;
-          openModal('expired-modal');
-        });
-      });
-
-      openModal('category-detail-modal');
-    }
-
-    function openPartOffersModal(part) {
-      const titleEl = document.getElementById('cat-detail-title');
-      const subtitleEl = document.getElementById('cat-detail-subtitle');
-      const bodyEl = document.getElementById('cat-detail-body');
-      const offers = (Array.isArray(part.offers) && part.offers.length > 0)
-        ? part.offers
-        : [{ brand: part.brand, url: part.url, original: part.original }];
-
-      titleEl.textContent = part.name;
-      subtitleEl.textContent = `${offers.length} ${offers.length === 1 ? 'opção' : 'opções'} de anúncio · ${part.category}`;
-
-      bodyEl.innerHTML = `
-        <div class="py-5 space-y-3">
-          ${part.image ? `
-            <div class="flex justify-center pb-2">
-              <img src="${part.image}" alt="${part.name.replace(/"/g, '&quot;')}" class="max-h-48 w-auto object-contain rounded-xl border border-slate-200 bg-white p-2 shadow-sm" onerror="this.style.display='none'" />
-            </div>
-          ` : ''}
-          ${offers.map(offer => {
-            const { brand: cleanBrand, variant } = splitBrandAndVariant(offer.brand);
-            return `
-            <div class="flex items-start sm:items-center justify-between gap-4 py-2 border-b border-slate-200/70 last:border-b-0">
               <a href="${offer.url}" target="_blank" rel="noopener noreferrer" class="group flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm sm:text-[15px] text-slate-900 hover:text-amber-800 transition leading-snug">
                 ${offer.image ? `<img src="${offer.image}" alt="${(cleanBrand || part.name).replace(/"/g, '&quot;')}" class="w-11 h-11 object-contain rounded-lg border border-slate-200 bg-white p-0.5 shrink-0" onerror="this.style.display='none'" />` : ''}
                 ${getBrandBadgeHtml({ brand: cleanBrand, original: Boolean(offer.original) })}
@@ -908,19 +696,43 @@
       const countEl = document.getElementById('results-count');
       const resetBtn = document.getElementById('reset-filters-btn');
 
+      // Expande cada oferta/marca em um card individual para exibir a imagem de cada produto
+      const expandedItems = [];
+      PARTS_DATA.forEach(part => {
+        const offers = (Array.isArray(part.offers) && part.offers.length > 0)
+          ? part.offers
+          : [{ brand: part.brand, url: part.url, original: part.original, image: part.image }];
+
+        offers.forEach((offer, idx) => {
+          const { brand: cleanBrand, variant } = splitBrandAndVariant(offer.brand);
+          const displayTitle = variant ? `${part.name} — ${variant}` : part.name;
+          expandedItems.push({
+            uid: `${part.id}-${idx}`,
+            name: displayTitle,
+            baseName: part.name,
+            category: part.category,
+            brand: cleanBrand || offer.brand || '',
+            spec: part.spec,
+            original: Boolean(offer.original || part.original),
+            url: offer.url || part.url,
+            image: offer.image || part.image || ''
+          });
+        });
+      });
+
       const query = state.search.trim().toLowerCase();
-      const filtered = PARTS_DATA.filter(part => {
-        const matchCat = state.category === 'Todas' || part.category === state.category;
-        const matchOrig = !state.onlyOriginal || part.original;
+      const filtered = expandedItems.filter(item => {
+        const matchCat = state.category === 'Todas' || item.category === state.category;
+        const matchOrig = !state.onlyOriginal || item.original;
         const matchQuery = !query ||
-          part.name.toLowerCase().includes(query) ||
-          (part.brand || '').toLowerCase().includes(query) ||
-          (part.spec || '').toLowerCase().includes(query) ||
-          part.category.toLowerCase().includes(query);
+          item.name.toLowerCase().includes(query) ||
+          (item.brand || '').toLowerCase().includes(query) ||
+          (item.spec || '').toLowerCase().includes(query) ||
+          item.category.toLowerCase().includes(query);
         return matchCat && matchOrig && matchQuery;
       });
 
-      countEl.textContent = `Mostrando ${filtered.length} ${filtered.length === 1 ? 'peça' : 'peças'}`;
+      countEl.textContent = `Mostrando ${filtered.length} ${filtered.length === 1 ? 'produto' : 'produtos'}`;
       const hasFilters = state.category !== 'Todas' || state.search.trim() !== '' || state.onlyOriginal;
       resetBtn.classList.toggle('hidden', !hasFilters);
 
@@ -932,49 +744,46 @@
 
       emptyState.classList.add('hidden');
 
-      const renderCard = (part) => {
-        const offersCount = (Array.isArray(part.offers) && part.offers.length > 0) ? part.offers.length : 1;
-        return `
+      const renderCard = (item) => `
         <article class="bg-white rounded-2xl border border-slate-200/90 hover:border-amber-400/80 shadow-sm hover:shadow-md transition p-5 flex flex-col justify-between gap-4">
           <div>
-            ${part.image ? `
-              <div class="mb-3 rounded-xl border border-slate-100 bg-slate-50/70 p-2 flex items-center justify-center h-36 overflow-hidden">
-                <img src="${part.image}" alt="${part.name.replace(/"/g, '&quot;')}" loading="lazy" class="max-h-full w-auto object-contain rounded-lg" onerror="this.parentElement.style.display='none'" />
-              </div>
+            ${item.image ? `
+              <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="mb-3 rounded-xl border border-slate-100 bg-slate-50/70 p-2 flex items-center justify-center h-40 overflow-hidden group">
+                <img src="${item.image}" alt="${item.name.replace(/"/g, '&quot;')}" loading="lazy" class="max-h-full w-auto object-contain rounded-lg group-hover:scale-105 transition-transform duration-200" onerror="this.parentElement.style.display='none'" />
+              </a>
             ` : ''}
             <div class="flex flex-wrap items-center gap-2 mb-2.5">
               <span class="px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-semibold">
-                ${part.category}
+                ${item.category}
               </span>
-              ${part.original ? `
+              ${item.original ? `
                 <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">
                   <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
                   Original Renault
                 </span>
               ` : ''}
             </div>
-            <h3 class="text-base font-bold text-slate-900 leading-snug">${part.name}</h3>
-            ${part.brand ? `<p class="text-xs font-semibold text-amber-700 mt-1">${part.brand}</p>` : ''}
-            ${part.spec ? `<p class="text-xs text-slate-500 mt-1.5 leading-relaxed">${part.spec}</p>` : ''}
+            <h3 class="text-base font-bold text-slate-900 leading-snug">${item.name}</h3>
+            ${item.brand ? `<p class="text-xs font-semibold text-amber-700 mt-1">${item.brand}</p>` : ''}
+            ${item.spec ? `<p class="text-xs text-slate-500 mt-1.5 leading-relaxed">${item.spec}</p>` : ''}
           </div>
           <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-            <button type="button" data-open-offers="${part.id}" class="open-offers-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition shadow-sm">
-              Ver opções (${offersCount})
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
-            </button>
-            <button data-report-name="${part.name.replace(/"/g, '&quot;')}" class="report-expired-btn text-xs font-medium text-slate-500 hover:text-rose-600 px-2 py-1.5 rounded-lg hover:bg-rose-50 transition">
+            <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition shadow-sm">
+              Ver anúncio
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+            </a>
+            <button data-report-name="${item.name.replace(/"/g, '&quot;')}" class="report-expired-btn text-xs font-medium text-slate-500 hover:text-rose-600 px-2 py-1.5 rounded-lg hover:bg-rose-50 transition">
               Expirou?
             </button>
           </div>
         </article>
       `;
-      };
 
       // Agrupa os cards por categoria quando estiver em "Todas"
       if (state.category === 'Todas') {
         grid.innerHTML = CATEGORIES.map(cat => {
-          const catParts = filtered.filter(p => p.category === cat.id);
-          if (catParts.length === 0) return '';
+          const catItems = filtered.filter(p => p.category === cat.id);
+          if (catItems.length === 0) return '';
           return `
             <div class="space-y-4">
               <div class="flex items-center justify-between gap-3 border-b border-slate-200 pb-2.5">
@@ -982,10 +791,10 @@
                   <span class="w-7 h-7 rounded-full bg-amber-500 text-slate-950 text-xs font-extrabold flex items-center justify-center shadow-sm">${cat.pin}</span>
                   <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">${cat.id}</h3>
                 </div>
-                <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">${catParts.length} ${catParts.length === 1 ? 'peça' : 'peças'}</span>
+                <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">${catItems.length} ${catItems.length === 1 ? 'produto' : 'produtos'}</span>
               </div>
               <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                ${catParts.map(renderCard).join('')}
+                ${catItems.map(renderCard).join('')}
               </div>
             </div>
           `;
@@ -998,14 +807,6 @@
         `;
       }
 
-      grid.querySelectorAll('.open-offers-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const partId = Number(btn.dataset.openOffers);
-          const part = PARTS_DATA.find(p => p.id === partId);
-          if (part) openPartOffersModal(part);
-        });
-      });
-
       grid.querySelectorAll('.report-expired-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           document.getElementById('expired-part-name').textContent = btn.dataset.reportName;
@@ -1013,475 +814,10 @@
         });
       });
     }
-
-    function renderManuals() {
-      const grid = document.getElementById('manuals-grid');
-      if (!grid) return;
-      grid.innerHTML = MANUALS_DATA.map(m => `
-        <div class="bg-slate-50 hover:bg-white rounded-2xl border border-slate-200 hover:border-amber-400/70 p-5 flex flex-col justify-between gap-4 transition shadow-sm hover:shadow-md">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-              </div>
-              <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 text-[11px] font-semibold">${m.tag}</span>
-            </div>
-            <h3 class="font-bold text-slate-900 text-sm sm:text-base">${m.title}</h3>
-            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${m.desc}</p>
-          </div>
-          <div class="pt-3 border-t border-slate-200/80 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 text-[11px] text-slate-500 font-medium">
-              <span>${m.pages}</span>
-              <span>•</span>
-              <span>${m.size}</span>
-            </div>
-            <button data-manual="${m.title.replace(/"/g, '&quot;')}" class="download-manual-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
-              <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-              Baixar PDF
-            </button>
-          </div>
-        </div>
-      `).join('');
-
-      grid.querySelectorAll('.download-manual-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          showToast(`Download simulado: "${btn.dataset.manual}.pdf"`);
-        });
-      });
-    }
-
-    function selectCategory(catId, scrollToCatalog = false) {
-      state.category = catId;
-      renderCategoryPills();
-      renderParts();
-      if (scrollToCatalog) {
-        document.getElementById('catalogo').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }
-
-    // =========================================================================
-    // 4. VISUALIZADOR 3D INTERATIVO (THREE.JS + HOTSPOTS)
-    // =========================================================================
-    let scene, camera, renderer, carGroup;
-    let isDragging = false;
-    let prevPointer = { x: 0, y: 0 };
-    let targetRotY = -0.65;
-    let targetRotX = 0.22;
-    let currentRotY = -0.65;
-    let currentRotX = 0.22;
-    const pinElements = [];
-
-    function init3DViewer() {
-      const container = document.getElementById('viewer-container');
-      const hotspotsLayer = document.getElementById('hotspots-layer');
-      const width = container.clientWidth;
-      const height = container.clientHeight;
-
-      scene = new THREE.Scene();
-
-      camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 100);
-      camera.position.set(0, 1.3, 6.2);
-
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-      renderer.setSize(width, height);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      container.insertBefore(renderer.domElement, hotspotsLayer);
-
-      // Lights
-      scene.add(new THREE.AmbientLight(0xffffff, 0.75));
-      const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.15);
-      dirLight.position.set(5, 8, 6);
-      scene.add(dirLight);
-      const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.5);
-      rimLight.position.set(-5, 3, -4);
-      scene.add(rimLight);
-      const underLight = new THREE.DirectionalLight(0xf59e0b, 0.35);
-      underLight.position.set(0, -2, 4);
-      scene.add(underLight);
-
-      carGroup = new THREE.Group();
-
-      const bodyMat = new THREE.MeshStandardMaterial({ color: 0xc8c6bc, metalness: 0.42, roughness: 0.34 });
-      const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e2229, metalness: 0.15, roughness: 0.8 });
-      const chromeMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, metalness: 0.9, roughness: 0.12 });
-      const interiorMat = new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 0.9 });
-      const tireMat = new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.92 });
-      const rimMat = new THREE.MeshStandardMaterial({ color: 0xe5e7eb, metalness: 0.75, roughness: 0.22 });
-      const brakeDiscMat = new THREE.MeshStandardMaterial({ color: 0x6b7280, metalness: 0.6, roughness: 0.4 });
-      const headlightMat = new THREE.MeshStandardMaterial({ color: 0xfefce8, emissive: 0xfef9c3, emissiveIntensity: 0.55 });
-      const amberMat = new THREE.MeshStandardMaterial({ color: 0xd9a05b, emissive: 0xb45309, emissiveIntensity: 0.35 });
-      const taillightMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, emissive: 0x991b1b, emissiveIntensity: 0.4 });
-
-      const carShape = new THREE.Shape();
-      carShape.moveTo(-2.22, 0.32);
-      carShape.lineTo(-2.3, 0.48);
-      carShape.quadraticCurveTo(-2.32, 0.76, -2.18, 0.94);
-      carShape.lineTo(-1.82, 0.98);
-      carShape.lineTo(-1.32, 1.01);
-      carShape.quadraticCurveTo(-1.02, 1.33, -0.58, 1.39);
-      carShape.quadraticCurveTo(-0.08, 1.43, 0.35, 1.36);
-      carShape.lineTo(1.06, 0.99);
-      carShape.quadraticCurveTo(1.62, 0.95, 2.08, 0.81);
-      carShape.quadraticCurveTo(2.3, 0.72, 2.34, 0.52);
-      carShape.lineTo(2.3, 0.32);
-      carShape.lineTo(1.86, 0.3);
-      carShape.absarc(1.42, 0.34, 0.41, 0.08, Math.PI - 0.08, false);
-      carShape.lineTo(-1.02, 0.3);
-      carShape.absarc(-1.42, 0.34, 0.41, 0.08, Math.PI - 0.08, false);
-      carShape.closePath();
-
-      const bodyGeo = new THREE.ExtrudeGeometry(carShape, {
-        depth: 1.62, bevelEnabled: true, bevelThickness: 0.1, bevelSize: 0.06, bevelSegments: 5
-      });
-      bodyGeo.translate(0, 0, -0.81);
-      carGroup.add(new THREE.Mesh(bodyGeo, bodyMat));
-
-      const underbody = new THREE.Mesh(new THREE.BoxGeometry(4.35, 0.12, 1.56), darkMat);
-      underbody.position.set(0.02, 0.3, 0);
-      carGroup.add(underbody);
-
-      const skirt = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.09, 1.82), darkMat);
-      skirt.position.set(0, 0.31, 0);
-      carGroup.add(skirt);
-
-      [-0.935, 0.935].forEach(z => {
-        const molding = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.11, 0.045), darkMat);
-        molding.position.set(0.02, 0.51, z);
-        carGroup.add(molding);
-      });
-
-      const rearDiffuser = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.14, 1.72), darkMat);
-      rearDiffuser.position.set(-2.14, 0.36, 0);
-      carGroup.add(rearDiffuser);
-
-      const seatGeo = new THREE.BoxGeometry(0.38, 0.38, 0.46);
-      [-0.38, 0.38].forEach(z => {
-        const frontSeat = new THREE.Mesh(seatGeo, interiorMat);
-        frontSeat.position.set(0.12, 0.98, z);
-        frontSeat.rotation.z = 0.22;
-        carGroup.add(frontSeat);
-
-        const rearSeat = new THREE.Mesh(seatGeo, interiorMat);
-        rearSeat.position.set(-0.68, 0.98, z);
-        rearSeat.rotation.z = 0.2;
-        carGroup.add(rearSeat);
-      });
-      const steeringWheel = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.018, 8, 20), interiorMat);
-      steeringWheel.position.set(0.55, 1.03, 0.36);
-      steeringWheel.rotation.y = Math.PI / 2;
-      carGroup.add(steeringWheel);
-
-      const antennaBase = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.045, 0.06), darkMat);
-      antennaBase.position.set(-0.82, 1.41, 0);
-      carGroup.add(antennaBase);
-      const antennaMast = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.01, 0.46, 8), darkMat);
-      antennaMast.position.set(-0.92, 1.61, 0);
-      antennaMast.rotation.z = 0.48;
-      carGroup.add(antennaMast);
-
-      [-0.64, 0.64].forEach(z => {
-        const hl = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.11, 0.36), headlightMat);
-        hl.position.set(2.22, 0.72, z);
-        hl.rotation.y = z > 0 ? -0.26 : 0.26;
-        hl.rotation.z = -0.14;
-        carGroup.add(hl);
-
-        const amberCorner = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.09, 0.12), amberMat);
-        amberCorner.position.set(2.14, 0.72, z * 1.24);
-        amberCorner.rotation.y = z > 0 ? -0.35 : 0.35;
-        carGroup.add(amberCorner);
-
-        const fogRing = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.012, 10, 20), chromeMat);
-        fogRing.rotation.y = Math.PI / 2;
-        fogRing.position.set(2.35, 0.43, z * 0.96);
-        carGroup.add(fogRing);
-
-        const fog = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.05, 16), headlightMat);
-        fog.rotation.z = Math.PI / 2;
-        fog.position.set(2.32, 0.43, z * 0.96);
-        carGroup.add(fog);
-      });
-
-      const plateFrame = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.1, 0.44), darkMat);
-      plateFrame.position.set(2.36, 0.52, 0);
-      carGroup.add(plateFrame);
-      const plateFace = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.082, 0.41), chromeMat);
-      plateFace.position.set(2.365, 0.52, 0);
-      carGroup.add(plateFace);
-
-      [-0.6, 0.6].forEach(z => {
-        const tl = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 0.46), taillightMat);
-        tl.position.set(-2.24, 0.78, z);
-        tl.rotation.y = z > 0 ? 0.14 : -0.14;
-        carGroup.add(tl);
-      });
-
-      const rearChromeStrip = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.028, 0.92), chromeMat);
-      rearChromeStrip.position.set(-2.31, 0.81, 0);
-      carGroup.add(rearChromeStrip);
-
-      const lipSpoiler = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.04, 1.38), bodyMat);
-      lipSpoiler.position.set(-2.14, 0.96, 0);
-      lipSpoiler.rotation.z = 0.2;
-      carGroup.add(lipSpoiler);
-
-      [-0.95, 0.95].forEach(z => {
-        const mirrorCap = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.11, 0.22), bodyMat);
-        mirrorCap.position.set(0.76, 0.99, z);
-        carGroup.add(mirrorCap);
-
-        const mirrorBlinker = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.022, 0.23), headlightMat);
-        mirrorBlinker.position.set(0.77, 0.98, z);
-        carGroup.add(mirrorBlinker);
-
-        [-0.08, -0.82].forEach(x => {
-          const handle = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.035, 0.04), chromeMat);
-          handle.position.set(x, 0.88, z > 0 ? 0.92 : -0.92);
-          carGroup.add(handle);
-        });
-      });
-
-      const wheelPositions = [[1.42, 0.34, 0.86], [1.42, 0.34, -0.86], [-1.42, 0.34, 0.86], [-1.42, 0.34, -0.86]];
-      wheelPositions.forEach(([x, y, z]) => {
-        const wheelGroup = new THREE.Group();
-        const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.23, 32), tireMat);
-        tire.rotation.x = Math.PI / 2;
-        const innerWell = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.2, 24), darkMat);
-        innerWell.rotation.x = Math.PI / 2;
-        const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.22, 24), brakeDiscMat);
-        disc.rotation.x = Math.PI / 2;
-        const outerLip = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.022, 12, 32), rimMat);
-        outerLip.position.z = z > 0 ? 0.11 : -0.11;
-        const centerCap = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.245, 16), rimMat);
-        centerCap.rotation.x = Math.PI / 2;
-
-        wheelGroup.add(tire, innerWell, disc, outerLip, centerCap);
-        for (let i = 0; i < 5; i++) {
-          const angle = (i * Math.PI * 2) / 5;
-          const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.23, 0.03), rimMat);
-          spoke.position.set(Math.cos(angle) * 0.12, Math.sin(angle) * 0.12, z > 0 ? 0.108 : -0.108);
-          spoke.rotation.z = angle + Math.PI / 2;
-          wheelGroup.add(spoke);
-        }
-        wheelGroup.position.set(x, y, z);
-        carGroup.add(wheelGroup);
-      });
-
-      const floorRing = new THREE.Mesh(
-        new THREE.RingGeometry(2.55, 2.68, 64),
-        new THREE.MeshBasicMaterial({ color: 0xf59e0b, side: THREE.DoubleSide, transparent: true, opacity: 0.3 })
-      );
-      floorRing.rotation.x = -Math.PI / 2;
-      floorRing.position.y = 0.01;
-      carGroup.add(floorRing);
-
-      carGroup.add(new THREE.GridHelper(10, 20, 0x334155, 0x1e293b));
-      carGroup.position.y = -0.4;
-      scene.add(carGroup);
-
-      const legendContainer = document.getElementById('hotspot-legend');
-      CATEGORIES.forEach(cat => {
-        const pin = document.createElement('button');
-        pin.className = 'hotspot-pin pointer-events-auto';
-        pin.textContent = cat.pin;
-        pin.title = cat.id;
-        pin.addEventListener('click', (e) => {
-          e.stopPropagation();
-          activateHotspot(cat);
-        });
-        hotspotsLayer.appendChild(pin);
-        pinElements.push({ el: pin, cat });
-
-        const legendBtn = document.createElement('button');
-        legendBtn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 transition';
-        legendBtn.innerHTML = `<span class="w-4 h-4 rounded-full bg-amber-500 text-slate-950 font-extrabold text-[10px] flex items-center justify-center">${cat.pin}</span><span>${cat.short}</span>`;
-        legendBtn.addEventListener('click', () => activateHotspot(cat));
-        legendContainer.appendChild(legendBtn);
-      });
-
-      const onDown = (x, y) => { isDragging = true; prevPointer = { x, y }; };
-      const onMove = (x, y) => {
-        if (!isDragging) return;
-        targetRotY += (x - prevPointer.x) * 0.008;
-        targetRotX = Math.max(-0.15, Math.min(0.65, targetRotX + (y - prevPointer.y) * 0.005));
-        prevPointer = { x, y };
-      };
-      const onUp = () => { isDragging = false; };
-
-      container.addEventListener('mousedown', e => onDown(e.clientX, e.clientY));
-      window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
-      window.addEventListener('mouseup', onUp);
-      container.addEventListener('touchstart', e => { if (e.touches.length === 1) onDown(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-      window.addEventListener('touchmove', e => { if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-      window.addEventListener('touchend', onUp);
-
-      window.addEventListener('resize', () => {
-        const w = container.clientWidth;
-        const h = container.clientHeight;
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-        renderer.setSize(w, h);
-      });
-
-      document.getElementById('reset-camera-btn').addEventListener('click', () => { targetRotY = -0.65; targetRotX = 0.22; });
-      document.getElementById('tooltip-close').addEventListener('click', () => {
-        document.getElementById('hotspot-tooltip').classList.add('hidden');
-        pinElements.forEach(p => p.el.classList.remove('active'));
-      });
-
-      animate3D();
-    }
-
-    function activateHotspot(cat) {
-      state.activePin = cat.pin;
-      pinElements.forEach(p => p.el.classList.toggle('active', p.cat.pin === cat.pin));
-      selectCategory(cat.id, false);
-      const tooltip = document.getElementById('hotspot-tooltip');
-      const count = PARTS_DATA.filter(p => p.category === cat.id).length;
-      document.getElementById('tooltip-num').textContent = cat.pin;
-      document.getElementById('tooltip-title').textContent = cat.id;
-      document.getElementById('tooltip-desc').textContent = cat.desc;
-      document.getElementById('tooltip-count').textContent = `${count} ${count === 1 ? 'peça' : 'peças'} nesta categoria`;
+// ... existing code ... -->
       document.getElementById('tooltip-filter-btn').onclick = () => {
         selectCategory(cat.id, true);
-        openCategoryDetailModal(cat.id);
       };
       tooltip.classList.remove('hidden');
     }
-
-    function animate3D() {
-      requestAnimationFrame(animate3D);
-      const ease = isDragging ? 0.25 : 0.08;
-      currentRotY += (targetRotY - currentRotY) * ease;
-      currentRotX += (targetRotX - currentRotX) * ease;
-      carGroup.rotation.y = currentRotY;
-      carGroup.rotation.x = currentRotX;
-      renderer.render(scene, camera);
-
-      const container = document.getElementById('viewer-container');
-      const width = container.clientWidth;
-      const height = container.clientHeight;
-      carGroup.updateMatrixWorld();
-
-      pinElements.forEach(({ el, cat }) => {
-        const vector = new THREE.Vector3(cat.pos3d.x, cat.pos3d.y, cat.pos3d.z);
-        vector.applyMatrix4(carGroup.matrixWorld);
-        vector.project(camera);
-        el.style.left = `${(vector.x * 0.5 + 0.5) * width}px`;
-        el.style.top = `${(-vector.y * 0.5 + 0.5) * height}px`;
-        el.style.opacity = vector.z < 1 ? '1' : '0';
-      });
-    }
-
-    // =========================================================================
-    // 5. MODAIS, TOAST E EVENTOS
-    // =========================================================================
-    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
-    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
-
-    let toastTimer;
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      document.getElementById('toast-message').textContent = msg;
-      toast.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.add('hidden'), 3400);
-    }
-
-    function initApp() {
-      try {
-        renderCategoryPills();
-        renderParts();
-        renderManuals();
-      } catch (err) {
-        console.error('Erro ao renderizar catálogo:', err);
-      }
-
-      try {
-        init3DViewer();
-      } catch (err) {
-        console.error('Erro ao iniciar visualizador 3D:', err);
-      }
-
-      const searchInput = document.getElementById('search-input');
-      const clearBtn = document.getElementById('clear-search-btn');
-      searchInput.addEventListener('input', (e) => {
-        state.search = e.target.value;
-        clearBtn.classList.toggle('hidden', state.search.length === 0);
-        renderParts();
-      });
-      clearBtn.addEventListener('click', () => {
-        state.search = '';
-        searchInput.value = '';
-        clearBtn.classList.add('hidden');
-        renderParts();
-      });
-
-      document.getElementById('header-search-btn').addEventListener('click', () => {
-        document.getElementById('catalogo').scrollIntoView({ behavior: 'smooth' });
-        setTimeout(() => searchInput.focus(), 450);
-      });
-
-      document.getElementById('only-original-toggle').addEventListener('change', (e) => {
-        state.onlyOriginal = e.target.checked;
-        renderParts();
-      });
-
-      document.getElementById('reset-filters-btn').addEventListener('click', () => {
-        state.category = 'Todas';
-        state.search = '';
-        state.onlyOriginal = false;
-        searchInput.value = '';
-        clearBtn.classList.add('hidden');
-        document.getElementById('only-original-toggle').checked = false;
-        renderCategoryPills();
-        renderParts();
-      });
-
-      document.getElementById('open-request-modal').addEventListener('click', () => openModal('request-modal'));
-      document.getElementById('open-request-modal-top').addEventListener('click', () => openModal('request-modal'));
-
-      document.querySelectorAll('[data-close-modal]').forEach(btn => {
-        btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
-      });
-
-      // Form submissions -> redireciona para o WhatsApp (DDI 55 + DDD 55 + 999585344)
-      const WHATSAPP_NUMBER = '5555999585344';
-
-      document.getElementById('expired-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const partName = document.getElementById('expired-part-name').textContent.trim();
-        const note = document.getElementById('expired-note').value.trim();
-        let message = `Olá! Vim pelo Clube Fluence e gostaria de avisar que o link da peça *${partName}* expirou.`;
-        if (note) {
-          message += `\n\nObservação / novo link: ${note}`;
-        }
-        window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
-        closeModal('expired-modal');
-        e.target.reset();
-        showToast('Redirecionando para o WhatsApp...');
-      });
-
-      document.getElementById('request-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const name = document.getElementById('req-part-name').value.trim();
-        const details = document.getElementById('req-part-details').value.trim();
-        let message = `Olá! Vim pelo Clube Fluence e gostaria de pedir a peça: *${name}*.`;
-        if (details) {
-          message += `\nDetalhes / Ano: ${details}`;
-        }
-        window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
-        closeModal('request-modal');
-        e.target.reset();
-        showToast('Redirecionando para o WhatsApp...');
-      });
-    }
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initApp);
-    } else {
-      initApp();
-    }
-  </script>
-</body>
-</html>
+// ... existing code ... -->
