@@ -827,6 +827,21 @@
     function renderParts() {
       const grid = document.getElementById('parts-grid');
       const empty = document.getElementById('empty-state');
+      const countEl = document.getElementById('results-count');
+      const resetBtn = document.getElementById('reset-filters-btn');
+      if (!grid || !empty) return;
+
+      const query = state.search.trim().toLowerCase();
+      const filtered = getExpandedItems().filter(item => {
+        if (state.category !== 'Todas' && item.category !== state.category) return false;
+        if (state.onlyOriginal && !item.original) return false;
+        if (query) {
+          const hay = `${item.name} ${item.brand} ${item.spec} ${item.category}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
       const hasFilters = state.category !== 'Todas' || state.onlyOriginal || query.length > 0 || state.sort !== 'az';
       resetBtn.classList.toggle('hidden', !hasFilters);
 
