@@ -269,6 +269,16 @@
             <input id="only-original-toggle" type="checkbox" class="rounded border-slate-300 text-amber-500 focus:ring-amber-500" />
             <span>Apenas Original Renault</span>
           </label>
+          <select
+            id="sort-select"
+            aria-label="Ordenar peças"
+            class="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition cursor-pointer shrink-0"
+          >
+            <option value="az" selected>Ordem: A → Z</option>
+            <option value="za">Ordem: Z → A</option>
+            <option value="original">Originais primeiro</option>
+            <option value="default">Ordem do catálogo</option>
+          </select>
         </div>
 
         <!-- Category Filter Pills -->
@@ -439,6 +449,7 @@
       { id: 118, name: 'Cubo De Roda Dianteiro Fluence', category: 'Suspensão e Direção', brand: '', spec: 'Dianteiro · Fluence', original: false, url: 'https://meli.la/1mbCSYg', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_746194-MLB104689316258_012026-F-cubo-de-roda-dianteiro-renault-captur-duster-fluence-oroch.webp', offers: [{ brand: '', url: 'https://meli.la/1mbCSYg', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_746194-MLB104689316258_012026-F-cubo-de-roda-dianteiro-renault-captur-duster-fluence-oroch.webp' }] },
       { id: 122, name: 'Par Rolamento Roda Traseiro', category: 'Suspensão e Direção', brand: 'SNR', spec: 'Par · Rolamento da roda traseira', original: false, url: 'https://meli.la/1JAoZZf', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_883942-MLB81991628903_012025-F-par-rolamento-roda-traseiro-renault-fluence-marca-original.webp', offers: [{ brand: 'SNR', url: 'https://meli.la/1JAoZZf', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_883942-MLB81991628903_012025-F-par-rolamento-roda-traseiro-renault-fluence-marca-original.webp' }] },
       { id: 193, name: 'Kit Coxim Batente Amortecedor Dianteiro Fluence 11-18 Kyb', category: 'Suspensão e Direção', brand: 'KYB', spec: 'Coxim e batente dianteiro · 2011 a 2018', original: false, url: 'https://meli.la/242ua38', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_828119-MLB118152503718_102026-F-kit-coxim-batente-amortecedor-dianteiro-fluence-1118-kyb.webp', offers: [{ brand: 'KYB', url: 'https://meli.la/242ua38', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_828119-MLB118152503718_102026-F-kit-coxim-batente-amortecedor-dianteiro-fluence-1118-kyb.webp' }] },
+      { id: 214, name: 'Par Amortecedor Traseiro Fluence 2011/.. 100% Novos', category: 'Suspensão e Direção', brand: '', spec: 'Par traseiro · 2011 em diante', original: false, url: 'https://meli.la/19zw49S', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_852878-MLB79321868639_092024-F-par-amortecedor-traseiro-fluence-2011-100-novos.webp', offers: [{ brand: '', url: 'https://meli.la/19zw49S', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_852878-MLB79321868639_092024-F-par-amortecedor-traseiro-fluence-2011-100-novos.webp' }] },
 
       // ===================== 2. FREIOS =====================
       { id: 13, name: 'Disco de freio traseiro com rolamento', category: 'Freios', brand: 'FREMAX', spec: 'Par ou unidade', original: false, url: 'https://meli.la/1fPmUbW', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_818856-MLB82236731259_022025-F-par-disco-de-freio-traseiro-fluence-2011-2012-2013-ate-2018.webp', offers: [{ brand: 'FREMAX PAR', url: 'https://meli.la/1fPmUbW', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_818856-MLB82236731259_022025-F-par-disco-de-freio-traseiro-fluence-2011-2012-2013-ate-2018.webp' }, { brand: 'FREMAX UNIDADE', url: 'https://meli.la/2XRKGZi', original: false, image: 'https://http2.mlstatic.com/D_NQ_NP_2X_876845-MLB117982555409_092026-F-disco-de-freio-solido-traseiro-fremax--fluence--bd4023kt.webp' }] },
@@ -661,6 +672,7 @@
       category: 'Todas',
       search: '',
       onlyOriginal: false,
+      sort: 'az',
       activePin: null
     };
 
@@ -815,23 +827,23 @@
     function renderParts() {
       const grid = document.getElementById('parts-grid');
       const empty = document.getElementById('empty-state');
-      const countEl = document.getElementById('results-count');
-      const resetBtn = document.getElementById('reset-filters-btn');
-      if (!grid || !empty || !countEl || !resetBtn) return;
-
-      const query = state.search.trim().toLowerCase();
-      const filtered = getExpandedItems().filter(item => {
-        if (state.category !== 'Todas' && item.category !== state.category) return false;
-        if (state.onlyOriginal && !item.original) return false;
-        if (query) {
-          const hay = `${item.name} ${item.baseName} ${item.category} ${item.brand} ${item.spec}`.toLowerCase();
-          if (!hay.includes(query)) return false;
-        }
-        return true;
-      });
-
-      const hasFilters = state.category !== 'Todas' || state.onlyOriginal || query.length > 0;
+      const hasFilters = state.category !== 'Todas' || state.onlyOriginal || query.length > 0 || state.sort !== 'az';
       resetBtn.classList.toggle('hidden', !hasFilters);
+
+      const sortItems = (list) => {
+        const copy = [...list];
+        if (state.sort === 'az') {
+          copy.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR', { sensitivity: 'base', numeric: true }));
+        } else if (state.sort === 'za') {
+          copy.sort((a, b) => b.name.localeCompare(a.name, 'pt-BR', { sensitivity: 'base', numeric: true }));
+        } else if (state.sort === 'original') {
+          copy.sort((a, b) => {
+            if (a.original !== b.original) return a.original ? -1 : 1;
+            return a.name.localeCompare(b.name, 'pt-BR', { sensitivity: 'base', numeric: true });
+          });
+        }
+        return copy;
+      };
 
       countEl.textContent = `Mostrando ${filtered.length} ${filtered.length === 1 ? 'produto' : 'produtos'}${
         state.category !== 'Todas' ? ` em "${state.category}"` : ''
@@ -883,8 +895,8 @@
       `;
 
       const groupsToRender = state.category === 'Todas'
-        ? CATEGORIES.map(cat => ({ cat, items: filtered.filter(i => i.category === cat.id) })).filter(g => g.items.length > 0)
-        : [{ cat: CATEGORIES.find(c => c.id === state.category) || { id: state.category, pin: '' }, items: filtered }];
+        ? CATEGORIES.map(cat => ({ cat, items: sortItems(filtered.filter(i => i.category === cat.id)) })).filter(g => g.items.length > 0)
+        : [{ cat: CATEGORIES.find(c => c.id === state.category) || { id: state.category, pin: '' }, items: sortItems(filtered) }];
 
       grid.innerHTML = groupsToRender.map(group => `
         <div class="space-y-4">
@@ -1165,6 +1177,7 @@
       const searchInput = document.getElementById('search-input');
       const clearBtn = document.getElementById('clear-search-btn');
       const originalToggle = document.getElementById('only-original-toggle');
+      const sortSelect = document.getElementById('sort-select');
 
       searchInput?.addEventListener('input', (e) => {
         state.search = e.target.value;
@@ -1184,11 +1197,18 @@
         renderParts();
       });
 
+      sortSelect?.addEventListener('change', (e) => {
+        state.sort = e.target.value;
+        renderParts();
+      });
+
       document.getElementById('reset-filters-btn')?.addEventListener('click', () => {
         state.search = '';
         state.onlyOriginal = false;
+        state.sort = 'az';
         searchInput.value = '';
         originalToggle.checked = false;
+        if (sortSelect) sortSelect.value = 'az';
         clearBtn.classList.add('hidden');
         selectCategory('Todas', false);
       });
